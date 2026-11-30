@@ -1,0 +1,4247 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="green" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>MINES // DAILY</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+  <!-- Synchronous Zero-Flash Theme & Display Mode Bootstrapping (Reads Storage + Cookies + URL Defaults) -->
+  <script>
+    (function () {
+      try {
+        var validPalettes = { green: 1, blue: 1, purple: 1, red: 1, amber: 1 };
+        var theme = null;
+        var mode = null;
+
+        // 1. Try localStorage first
+        try {
+          var rawLs = window.localStorage && window.localStorage.getItem('mines_daily_v2_settings');
+          if (rawLs) {
+            var parsed = JSON.parse(rawLs);
+            if (parsed && validPalettes[parsed.theme]) theme = parsed.theme;
+            if (parsed && (parsed.displayMode === 'light' || parsed.displayMode === 'dark')) mode = parsed.displayMode;
+          }
+        } catch (_) {}
+
+        // 2. Try partitioned / standard cookies
+        if (!theme || !mode) {
+          try {
+            var mCookie = document.cookie.match(/(?:^|;\s*)md_v2_cfg=([^;]+)/);
+            if (mCookie && mCookie[1]) {
+              var cfg = JSON.parse(decodeURIComponent(mCookie[1]));
+              if (!theme && cfg && validPalettes[cfg.t]) theme = cfg.t;
+              if (!mode && cfg && (cfg.m === 'light' || cfg.m === 'dark')) mode = cfg.m;
+            }
+          } catch (_) {}
+        }
+
+        // 3. Try window.name frame-level cache
+        if (!theme || !mode) {
+          try {
+            if (window.name && window.name.indexOf('MDV2:') === 0) {
+              var wn = JSON.parse(window.name.slice(5));
+              if (wn && wn.settings) {
+                if (!theme && validPalettes[wn.settings.theme]) theme = wn.settings.theme;
+                if (!mode && (wn.settings.displayMode === 'light' || wn.settings.displayMode === 'dark')) mode = wn.settings.displayMode;
+              }
+            }
+          } catch (_) {}
+        }
+
+        // 4. Fallback to URL query/hash defaults (?palette=purple&mode=light) when no saved preference exists
+        if (!theme || !mode) {
+          var searchStr = window.location.search || '';
+          var hashStr = (window.location.hash || '').replace(/^#\/?\??/, '?');
+          var params = new URLSearchParams(searchStr || hashStr);
+          var urlPalette = (params.get('palette') || params.get('theme') || '').toLowerCase();
+          var urlMode = (params.get('mode') || '').toLowerCase();
+          if (!theme && validPalettes[urlPalette]) theme = urlPalette;
+          if (!mode && (urlMode === 'light' || urlMode === 'dark')) mode = urlMode;
+        }
+
+        document.documentElement.setAttribute('data-theme', theme || 'green');
+        document.documentElement.setAttribute('data-mode', mode || 'dark');
+      } catch (_) {}
+    })();
+  </script>
+  <style>
+    /* =========================================================================
+       BESPOKE PIXEL THEME ENGINE: 5 ACCENT PALETTES x DARK & LIGHT MODES
+       Engineered for crisp pixel contrast (>7:1 WCAG AAA ink in Light Mode)
+       ========================================================================= */
+    :root,
+    [data-theme="green"][data-mode="dark"] {
+      --bg-void: #040804;
+      --bg-panel: #081108;
+      --bg-recessed: #0c1a0c;
+      --bg-revealed: #040804;
+      --grid-line: #003314;
+      --tile-fill: #003314;
+      --tile-hover: #00471c;
+      --tile-hi: #009e3e;
+      --tile-lo: #020502;
+      --accent-dark: #003314;
+      --accent-muted: #005c24;
+      --accent-mid: #009e3e;
+      --accent-bright: #00d957;
+      --accent-primary: #00ff66;
+      --ink-on-accent: #040804;
+      --flag-accent: #00ff66;
+      --flag-pole: #00d957;
+      --explode-bg: #00ff66;
+      --explode-fg: #040804;
+      --clue-1: #00a843;
+      --clue-2: #00d957;
+      --clue-3: #00ff66;
+      --clue-4: #66ffa3;
+      --badge-bg: #00ff66;
+      --badge-fg: #040804;
+      --modal-backdrop: rgba(4, 8, 4, 0.90);
+      --scanline-color: rgba(4, 8, 4, 0.34);
+      --glow-shadow: rgba(0, 255, 102, 0.16);
+    }
+
+    [data-theme="blue"][data-mode="dark"] {
+      --bg-void: #040812;
+      --bg-panel: #081121;
+      --bg-recessed: #0d1c33;
+      --bg-revealed: #040812;
+      --grid-line: #0c2d4d;
+      --tile-fill: #0c2b4b;
+      --tile-hover: #123c66;
+      --tile-hi: #0284c7;
+      --tile-lo: #02050b;
+      --accent-dark: #0c2b4b;
+      --accent-muted: #0369a1;
+      --accent-mid: #0ea5e9;
+      --accent-bright: #38bdf8;
+      --accent-primary: #7dd3fc;
+      --ink-on-accent: #040812;
+      --flag-accent: #38bdf8;
+      --flag-pole: #bae6fd;
+      --explode-bg: #38bdf8;
+      --explode-fg: #040812;
+      --clue-1: #0ea5e9;
+      --clue-2: #38bdf8;
+      --clue-3: #7dd3fc;
+      --clue-4: #bae6fd;
+      --badge-bg: #38bdf8;
+      --badge-fg: #040812;
+      --modal-backdrop: rgba(4, 8, 18, 0.90);
+      --scanline-color: rgba(4, 8, 18, 0.34);
+      --glow-shadow: rgba(56, 189, 248, 0.16);
+    }
+
+    [data-theme="purple"][data-mode="dark"] {
+      --bg-void: #090412;
+      --bg-panel: #120824;
+      --bg-recessed: #1c0e36;
+      --bg-revealed: #090412;
+      --grid-line: #311459;
+      --tile-fill: #2a114f;
+      --tile-hover: #3b186e;
+      --tile-hi: #9333ea;
+      --tile-lo: #05020a;
+      --accent-dark: #2a114f;
+      --accent-muted: #6b21a8;
+      --accent-mid: #a855f7;
+      --accent-bright: #c084fc;
+      --accent-primary: #d8b4fe;
+      --ink-on-accent: #090412;
+      --flag-accent: #c084fc;
+      --flag-pole: #f3e8ff;
+      --explode-bg: #c084fc;
+      --explode-fg: #090412;
+      --clue-1: #a855f7;
+      --clue-2: #c084fc;
+      --clue-3: #d8b4fe;
+      --clue-4: #f3e8ff;
+      --badge-bg: #c084fc;
+      --badge-fg: #090412;
+      --modal-backdrop: rgba(9, 4, 18, 0.90);
+      --scanline-color: rgba(9, 4, 18, 0.34);
+      --glow-shadow: rgba(192, 132, 252, 0.16);
+    }
+
+    [data-theme="red"][data-mode="dark"] {
+      --bg-void: #110405;
+      --bg-panel: #1f080b;
+      --bg-recessed: #2e0d12;
+      --bg-revealed: #110405;
+      --grid-line: #4c1118;
+      --tile-fill: #450f16;
+      --tile-hover: #5e151f;
+      --tile-hi: #e11d48;
+      --tile-lo: #080202;
+      --accent-dark: #450f16;
+      --accent-muted: #9f1239;
+      --accent-mid: #f43f5e;
+      --accent-bright: #ff4d5a;
+      --accent-primary: #fda4af;
+      --ink-on-accent: #110405;
+      --flag-accent: #ff4d5a;
+      --flag-pole: #ffe4e6;
+      --explode-bg: #ff4d5a;
+      --explode-fg: #110405;
+      --clue-1: #f43f5e;
+      --clue-2: #ff4d5a;
+      --clue-3: #fda4af;
+      --clue-4: #ffe4e6;
+      --badge-bg: #ff4d5a;
+      --badge-fg: #110405;
+      --modal-backdrop: rgba(17, 4, 5, 0.90);
+      --scanline-color: rgba(17, 4, 5, 0.34);
+      --glow-shadow: rgba(255, 77, 90, 0.16);
+    }
+
+    [data-theme="amber"][data-mode="dark"] {
+      --bg-void: #0e0802;
+      --bg-panel: #1a1004;
+      --bg-recessed: #291a06;
+      --bg-revealed: #0e0802;
+      --grid-line: #4a2e08;
+      --tile-fill: #3d2506;
+      --tile-hover: #543409;
+      --tile-hi: #d97706;
+      --tile-lo: #060301;
+      --accent-dark: #3d2506;
+      --accent-muted: #92400e;
+      --accent-mid: #f59e0b;
+      --accent-bright: #ffb000;
+      --accent-primary: #fcd34d;
+      --ink-on-accent: #0e0802;
+      --flag-accent: #ffb000;
+      --flag-pole: #fef3c7;
+      --explode-bg: #ffb000;
+      --explode-fg: #0e0802;
+      --clue-1: #f59e0b;
+      --clue-2: #ffb000;
+      --clue-3: #fcd34d;
+      --clue-4: #fef3c7;
+      --badge-bg: #ffb000;
+      --badge-fg: #0e0802;
+      --modal-backdrop: rgba(14, 8, 2, 0.90);
+      --scanline-color: rgba(14, 8, 2, 0.34);
+      --glow-shadow: rgba(255, 176, 0, 0.16);
+    }
+
+    /* =========================================================================
+       HIGH-CONTRAST DAYLIGHT / LCD LIGHT MODES (ALL 5 PALETTES)
+       Crisp white bevel highlights, rich shadows, >7:1 AAA ink legibility
+       ========================================================================= */
+    [data-theme="green"][data-mode="light"] {
+      --bg-void: #e6f0e8;
+      --bg-panel: #f2f7f3;
+      --bg-recessed: #d8e8dc;
+      --bg-revealed: #ffffff;
+      --grid-line: #9abca3;
+      --tile-fill: #c3decb;
+      --tile-hover: #b2d4bc;
+      --tile-hi: #ffffff;
+      --tile-lo: #5c8a6a;
+      --accent-dark: #c3decb;
+      --accent-muted: #78a385;
+      --accent-mid: #1f6e3c;
+      --accent-bright: #11572b;
+      --accent-primary: #063b1a;
+      --ink-on-accent: #ffffff;
+      --flag-accent: #c9182b;
+      --flag-pole: #063b1a;
+      --explode-bg: #c9182b;
+      --explode-fg: #ffffff;
+      --clue-1: #146332;
+      --clue-2: #0b4f26;
+      --clue-3: #063b1a;
+      --clue-4: #042912;
+      --badge-bg: #0a5c2b;
+      --badge-fg: #ffffff;
+      --modal-backdrop: rgba(10, 38, 19, 0.72);
+      --scanline-color: rgba(6, 59, 26, 0.07);
+      --glow-shadow: rgba(10, 92, 43, 0.14);
+    }
+
+    [data-theme="blue"][data-mode="light"] {
+      --bg-void: #e4eef7;
+      --bg-panel: #f0f5fa;
+      --bg-recessed: #d5e5f4;
+      --bg-revealed: #ffffff;
+      --grid-line: #94b5d4;
+      --tile-fill: #bfd8ef;
+      --tile-hover: #accbe8;
+      --tile-hi: #ffffff;
+      --tile-lo: #537da6;
+      --accent-dark: #bfd8ef;
+      --accent-muted: #6e98c2;
+      --accent-mid: #1660a4;
+      --accent-bright: #0b4f8a;
+      --accent-primary: #063259;
+      --ink-on-accent: #ffffff;
+      --flag-accent: #d91e36;
+      --flag-pole: #063259;
+      --explode-bg: #d91e36;
+      --explode-fg: #ffffff;
+      --clue-1: #155ea1;
+      --clue-2: #0b4f8a;
+      --clue-3: #063259;
+      --clue-4: #04223d;
+      --badge-bg: #0b4f8a;
+      --badge-fg: #ffffff;
+      --modal-backdrop: rgba(6, 34, 61, 0.72);
+      --scanline-color: rgba(6, 50, 89, 0.07);
+      --glow-shadow: rgba(11, 79, 138, 0.14);
+    }
+
+    [data-theme="purple"][data-mode="light"] {
+      --bg-void: #eee6f7;
+      --bg-panel: #f6f1fa;
+      --bg-recessed: #e2d4f2;
+      --bg-revealed: #ffffff;
+      --grid-line: #b399d1;
+      --tile-fill: #d5c1eb;
+      --tile-hover: #c6ade3;
+      --tile-hi: #ffffff;
+      --tile-lo: #75539e;
+      --accent-dark: #d5c1eb;
+      --accent-muted: #9372ba;
+      --accent-mid: #6d28d9;
+      --accent-bright: #5b189a;
+      --accent-primary: #380b66;
+      --ink-on-accent: #ffffff;
+      --flag-accent: #d91e36;
+      --flag-pole: #380b66;
+      --explode-bg: #d91e36;
+      --explode-fg: #ffffff;
+      --clue-1: #6b21a8;
+      --clue-2: #5b189a;
+      --clue-3: #380b66;
+      --clue-4: #240545;
+      --badge-bg: #5b189a;
+      --badge-fg: #ffffff;
+      --modal-backdrop: rgba(36, 5, 69, 0.72);
+      --scanline-color: rgba(56, 11, 102, 0.07);
+      --glow-shadow: rgba(91, 24, 154, 0.14);
+    }
+
+    [data-theme="red"][data-mode="light"] {
+      --bg-void: #f7e6e8;
+      --bg-panel: #faf1f2;
+      --bg-recessed: #f0d5d8;
+      --bg-revealed: #ffffff;
+      --grid-line: #d199a0;
+      --tile-fill: #ebc1c6;
+      --tile-hover: #e3adb4;
+      --tile-hi: #ffffff;
+      --tile-lo: #9e525b;
+      --accent-dark: #ebc1c6;
+      --accent-muted: #bd737c;
+      --accent-mid: #be123c;
+      --accent-bright: #9e1b24;
+      --accent-primary: #5e0b12;
+      --ink-on-accent: #ffffff;
+      --flag-accent: #b91c1c;
+      --flag-pole: #45060b;
+      --explode-bg: #9e1b24;
+      --explode-fg: #ffffff;
+      --clue-1: #be123c;
+      --clue-2: #9e1b24;
+      --clue-3: #6e0d15;
+      --clue-4: #47060b;
+      --badge-bg: #9e1b24;
+      --badge-fg: #ffffff;
+      --modal-backdrop: rgba(71, 6, 11, 0.72);
+      --scanline-color: rgba(94, 11, 18, 0.07);
+      --glow-shadow: rgba(158, 27, 36, 0.14);
+    }
+
+    [data-theme="amber"][data-mode="light"] {
+      --bg-void: #f5ede0;
+      --bg-panel: #faf6ed;
+      --bg-recessed: #ebe0cc;
+      --bg-revealed: #ffffff;
+      --grid-line: #c9b089;
+      --tile-fill: #e4d0af;
+      --tile-hover: #dac198;
+      --tile-hi: #ffffff;
+      --tile-lo: #94713b;
+      --accent-dark: #e4d0af;
+      --accent-muted: #b08d57;
+      --accent-mid: #9a4e04;
+      --accent-bright: #7c3f00;
+      --accent-primary: #4a2400;
+      --ink-on-accent: #ffffff;
+      --flag-accent: #c9182b;
+      --flag-pole: #4a2400;
+      --explode-bg: #c9182b;
+      --explode-fg: #ffffff;
+      --clue-1: #9a4e04;
+      --clue-2: #7c3f00;
+      --clue-3: #592c00;
+      --clue-4: #3b1c00;
+      --badge-bg: #7c3f00;
+      --badge-fg: #ffffff;
+      --modal-backdrop: rgba(59, 28, 0, 0.72);
+      --scanline-color: rgba(74, 36, 0, 0.07);
+      --glow-shadow: rgba(124, 63, 0, 0.14);
+    }
+
+    :root {
+      --cell-size: 32px;
+    }
+
+    * {
+      box-sizing: border-box;
+      border-radius: 0 !important;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      image-rendering: pixelated;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-void);
+      color: var(--accent-primary);
+      font-family: 'Press Start 2P', monospace;
+      touch-action: manipulation;
+    }
+
+    #app-shell {
+      height: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+    }
+
+    /* Selectable Pixel Inputs for Save / Restore Sync Code */
+    .pixel-input {
+      background-color: var(--bg-revealed);
+      color: var(--accent-primary);
+      border: 2px solid var(--accent-mid);
+      font-family: 'VT323', monospace;
+      user-select: text !important;
+      -webkit-user-select: text !important;
+      outline: none;
+    }
+    .pixel-input:focus {
+      border-color: var(--accent-primary);
+    }
+
+    .sandbox-warn-box {
+      background-color: var(--bg-recessed);
+      border: 2px dashed var(--flag-accent);
+      color: var(--accent-primary);
+    }
+
+    .font-vt {
+      font-family: 'VT323', monospace;
+    }
+
+    .font-silk {
+      font-family: 'Silkscreen', monospace;
+    }
+
+    /* Theme Utility Classes */
+    .t-text-primary { color: var(--accent-primary); }
+    .t-text-bright  { color: var(--accent-bright); }
+    .t-text-mid     { color: var(--accent-mid); }
+    .t-text-muted   { color: var(--accent-muted); }
+    .t-bg-void      { background-color: var(--bg-void); }
+    .t-bg-panel     { background-color: var(--bg-panel); }
+    .t-bg-recessed  { background-color: var(--bg-recessed); }
+    .t-bg-revealed  { background-color: var(--bg-revealed); }
+    .t-border-mid   { border-color: var(--accent-mid); }
+    .t-border-muted { border-color: var(--accent-muted); }
+    .t-border-prim  { border-color: var(--accent-primary); }
+    .t-border-grid  { border-color: var(--grid-line); }
+
+    .t-pill {
+      background-color: var(--bg-recessed);
+      color: var(--accent-primary);
+      border: 1px solid var(--accent-mid);
+    }
+
+    .t-pill-solid {
+      background-color: var(--accent-primary);
+      color: var(--ink-on-accent);
+    }
+
+    .modal-overlay {
+      background-color: var(--modal-backdrop);
+    }
+
+    /* Subtle Toggleable CRT Scanline Overlay */
+    .crt-overlay {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: linear-gradient(
+        rgba(0, 0, 0, 0) 50%,
+        var(--scanline-color) 50%
+      );
+      background-size: 100% 4px;
+      opacity: 0.72;
+    }
+
+    /* Pixel Box Borders */
+    .pixel-box {
+      background-color: var(--bg-panel);
+      border: 2px solid var(--accent-mid);
+      box-shadow:
+        inset 2px 2px 0 var(--bg-void),
+        inset -2px -2px 0 var(--bg-void),
+        0 2px 0 var(--glow-shadow);
+    }
+
+    .pixel-box-bright {
+      background-color: var(--bg-panel);
+      border: 2px solid var(--accent-primary);
+      box-shadow: 4px 4px 0 var(--accent-muted);
+    }
+
+    /* Pixel Interactive Buttons */
+    .pixel-btn {
+      background-color: var(--tile-fill);
+      color: var(--accent-primary);
+      border-top: 2px solid var(--tile-hi);
+      border-left: 2px solid var(--tile-hi);
+      border-right: 2px solid var(--tile-lo);
+      border-bottom: 2px solid var(--tile-lo);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: none;
+    }
+
+    .pixel-btn:hover:not(:disabled) {
+      background-color: var(--tile-hover);
+    }
+
+    .pixel-btn:active:not(:disabled),
+    .pixel-btn.pressed:not(:disabled) {
+      background-color: var(--bg-recessed);
+      border-top: 2px solid var(--tile-lo);
+      border-left: 2px solid var(--tile-lo);
+      border-right: 2px solid var(--tile-hi);
+      border-bottom: 2px solid var(--tile-hi);
+      transform: translate(1px, 1px);
+    }
+
+    /* Disabled / Locked Pixel Button State (Strict Past-Only Archive Enforcement) */
+    .pixel-btn:disabled,
+    .pixel-btn-locked {
+      background-color: var(--bg-void) !important;
+      color: var(--accent-muted) !important;
+      border: 1px solid var(--grid-line) !important;
+      cursor: not-allowed !important;
+      pointer-events: none !important;
+      opacity: 0.55;
+      transform: none !important;
+      box-shadow: none !important;
+    }
+
+    /* Today Marker in Archive Grid (Distinct & Non-Selectable as Past Archive) */
+    .cal-cell-today {
+      background-color: var(--bg-revealed) !important;
+      color: var(--accent-primary) !important;
+      border: 2px dashed var(--accent-primary) !important;
+      cursor: default !important;
+      pointer-events: none !important;
+      opacity: 1 !important;
+    }
+
+    /* Inverted Active Toggle */
+    .pixel-btn-active {
+      background-color: var(--accent-primary) !important;
+      color: var(--ink-on-accent) !important;
+      border-top: 2px solid var(--accent-bright) !important;
+      border-left: 2px solid var(--accent-bright) !important;
+      border-right: 2px solid var(--tile-lo) !important;
+      border-bottom: 2px solid var(--tile-lo) !important;
+      box-shadow: 0 0 10px var(--glow-shadow);
+    }
+
+    /* Swatch Selector Card */
+    .swatch-btn {
+      background-color: var(--bg-revealed);
+      color: var(--accent-primary);
+      border: 2px solid var(--grid-line);
+      cursor: pointer;
+    }
+    .swatch-btn.swatch-selected {
+      border: 2px solid var(--accent-primary);
+      background-color: var(--bg-recessed);
+      box-shadow: 2px 2px 0 var(--accent-mid);
+    }
+
+    /* Minesweeper Grid & Cells */
+    #board-grid {
+      display: grid;
+      grid-template-columns: repeat(9, var(--cell-size));
+      grid-template-rows: repeat(12, var(--cell-size));
+      background-color: var(--grid-line);
+      border: 3px solid var(--accent-mid);
+      box-shadow:
+        inset 0 0 0 1px var(--bg-void),
+        0 2px 14px var(--glow-shadow);
+      touch-action: manipulation;
+    }
+
+    .ms-cell {
+      width: var(--cell-size);
+      height: var(--cell-size);
+      aspect-ratio: 1 / 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Press Start 2P', monospace;
+      font-size: calc(var(--cell-size) * 0.44);
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    /* Unrevealed Stepped Bevel Tile */
+    .ms-unrevealed {
+      background-color: var(--tile-fill);
+      border-top: 3px solid var(--tile-hi);
+      border-left: 3px solid var(--tile-hi);
+      border-right: 3px solid var(--tile-lo);
+      border-bottom: 3px solid var(--tile-lo);
+    }
+
+    @media (max-width: 380px) {
+      .ms-unrevealed {
+        border-width: 2px;
+      }
+    }
+
+    .ms-unrevealed.chord-flash,
+    .ms-unrevealed.hold-arming,
+    .ms-unrevealed:active {
+      background-color: var(--bg-recessed);
+      border: 1px solid var(--grid-line);
+    }
+
+    /* Revealed Recessed Tile */
+    .ms-revealed {
+      background-color: var(--bg-revealed);
+      border: 1px solid var(--grid-line);
+      cursor: default;
+    }
+
+    .ms-revealed.has-number {
+      cursor: pointer;
+    }
+
+    /* Subtle start cell marker */
+    .ms-start-origin::after {
+      content: '';
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background-color: var(--grid-line);
+      pointer-events: none;
+    }
+
+    /* Exploded Mine Tile */
+    .ms-exploded {
+      background-color: var(--explode-bg) !important;
+      color: var(--explode-fg) !important;
+      border: 2px solid var(--accent-primary) !important;
+    }
+
+    /* Theme-Adaptive High-Contrast Clue Number Hierarchy (1-8) */
+    .num-1 {
+      color: var(--clue-1);
+    }
+    .num-2 {
+      color: var(--clue-2);
+    }
+    .num-3 {
+      color: var(--clue-3);
+    }
+    .num-4 {
+      color: var(--clue-4);
+      border-bottom: 2px solid var(--clue-4);
+      padding-bottom: 1px;
+    }
+    .num-high-badge {
+      background-color: var(--badge-bg);
+      color: var(--badge-fg);
+      width: 78%;
+      height: 78%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: calc(var(--cell-size) * 0.42);
+      border: 1px solid var(--accent-primary);
+    }
+
+    /* Outcome Banners */
+    .banner-won {
+      background-color: var(--accent-primary);
+      color: var(--ink-on-accent);
+      border: 2px solid var(--accent-bright);
+    }
+    .banner-lost {
+      background-color: var(--explode-bg);
+      color: var(--explode-fg);
+      border: 2px solid var(--accent-primary);
+    }
+    .banner-active {
+      background-color: var(--bg-recessed);
+      color: var(--accent-primary);
+      border: 2px solid var(--accent-mid);
+    }
+
+    /* Screen Shake on Detonation */
+    @keyframes pixel-shake {
+      0%, 100% { transform: translate(0, 0); }
+      15% { transform: translate(-5px, 3px); }
+      30% { transform: translate(5px, -4px); }
+      45% { transform: translate(-4px, -3px); }
+      60% { transform: translate(4px, 4px); }
+      75% { transform: translate(-3px, 2px); }
+      90% { transform: translate(2px, -2px); }
+    }
+
+    .shake-board {
+      animation: pixel-shake 0.36s steps(2, end);
+    }
+
+    /* Flag Pop Animation */
+    @keyframes flag-pop {
+      0% { transform: scale(0.5); }
+      70% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+
+    .flag-anim {
+      animation: flag-pop 0.14s steps(3, end);
+    }
+
+    /* Share Preview Box (Allow text selection if desired, crisp monospace) */
+    .share-preview-pre {
+      background-color: var(--bg-revealed);
+      color: var(--accent-primary);
+      border: 2px solid var(--accent-mid);
+      font-family: 'VT323', monospace;
+      white-space: pre-wrap;
+      word-break: break-word;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* Custom Scrollbar for Modals */
+    .pixel-scroll::-webkit-scrollbar {
+      width: 8px;
+    }
+    .pixel-scroll::-webkit-scrollbar-track {
+      background: var(--bg-void);
+      border-left: 1px solid var(--grid-line);
+    }
+    .pixel-scroll::-webkit-scrollbar-thumb {
+      background: var(--accent-muted);
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-between">
+  <!-- Subtle Toggleable CRT Scanline Layer -->
+  <div id="crt-layer" class="crt-overlay"></div>
+
+  <!-- =======================================================================
+       MAIN ZERO-SCROLL APP SHELL (Fits 100dvh on Mobile, Max-W 460px Desktop)
+       ======================================================================= -->
+  <div id="app-shell" class="w-full max-w-[460px] flex flex-col justify-between px-2.5 py-2 gap-1.5 relative z-10">
+
+    <!-- 1. COMPACT TOP HEADER -->
+    <header class="w-full flex items-center justify-between pixel-box px-2 py-1.5 shrink-0">
+      <div class="flex flex-col min-w-0">
+        <div class="flex items-center gap-1.5">
+          <span id="puzzle-title" class="text-[11px] sm:text-xs tracking-tight t-text-primary truncate">MINES // #334</span>
+          <span id="live-daily-pill" class="t-pill text-[7px] px-1 py-0.5 leading-none shrink-0">DAILY</span>
+        </div>
+        <div class="flex items-center gap-2 mt-0.5">
+          <span id="puzzle-date-label" class="font-vt text-base leading-none t-text-bright">2026-11-30</span>
+          <span class="font-vt text-sm leading-none t-text-mid">NO-GUESS</span>
+        </div>
+      </div>
+
+      <!-- Top Action Pixel Icon Buttons -->
+      <div class="flex items-center gap-1 shrink-0">
+        <button id="btn-sound" class="pixel-btn w-8 h-8 p-1.5" title="Toggle 8-Bit Sound" aria-label="Toggle Sound"></button>
+        <button id="btn-settings" class="pixel-btn w-8 h-8 p-1.5" title="Settings & Color Themes" aria-label="Settings"></button>
+        <button id="btn-calendar" class="pixel-btn w-8 h-8 p-1.5" title="Past Archive Calendar" aria-label="Archive Calendar"></button>
+        <button id="btn-stats" class="pixel-btn w-8 h-8 p-1.5" title="Daily Report & Stats" aria-label="Statistics"></button>
+        <button id="btn-help" class="pixel-btn w-8 h-8 p-1 text-[11px]" title="How to Play" aria-label="Help">?</button>
+      </div>
+    </header>
+
+    <!-- 1B. PROMINENT PAST ARCHIVE BANNER (Shown ONLY when viewing a past date < today) -->
+    <div id="archive-hud-banner" class="hidden w-full items-center justify-between t-bg-recessed border-2 t-border-prim px-2 py-1 shrink-0">
+      <div class="flex items-center gap-1.5 truncate">
+        <span class="t-pill-solid text-[8px] px-1 py-0.5 leading-none shrink-0">ARCHIVE</span>
+        <span id="archive-banner-date" class="font-vt text-base t-text-primary leading-none truncate">2026-11-29</span>
+      </div>
+      <button id="btn-hud-return-today" class="pixel-btn pixel-btn-active px-2 py-1 text-[8px] sm:text-[9px] shrink-0">
+        [ &#8617; RETURN TO TODAY ]
+      </button>
+    </div>
+
+    <!-- 2. CLASSIC PIXEL HUD BAR (Remaining Mines | Commander Face | Timer) -->
+    <section class="w-full flex items-center justify-between pixel-box px-2.5 py-1.5 shrink-0">
+      <!-- Remaining Mines Counter -->
+      <div class="flex items-center gap-2 t-bg-revealed border t-border-mid px-2 py-1 min-w-[92px]">
+        <div id="hud-mine-icon" class="w-4 h-4 shrink-0 flex items-center justify-center"></div>
+        <span id="hud-mines-left" class="text-sm sm:text-base tracking-wider t-text-primary">020</span>
+      </div>
+
+      <!-- Interactive Center Commander Pixel Avatar -->
+      <button id="btn-avatar" class="pixel-btn w-10 h-10 p-1 shrink-0" title="Mission Status / Open Report" aria-label="Status Face"></button>
+
+      <!-- Timer (Starts on FIRST player action) -->
+      <div class="flex items-center justify-end gap-1.5 t-bg-revealed border t-border-mid px-2 py-1 min-w-[92px]">
+        <span id="hud-timer" class="text-sm sm:text-base tracking-wider t-text-primary">00:00</span>
+      </div>
+    </section>
+
+    <!-- 3. RESPONSIVE 9x12 PIXEL GRID AREA -->
+    <main id="board-viewport" class="flex-1 w-full min-h-0 flex items-center justify-center overflow-hidden">
+      <div id="board-grid" role="grid" aria-label="Minesweeper 9 by 12 Grid"></div>
+    </main>
+
+    <!-- 4. THUMB-FRIENDLY BOTTOM CONTROL BAR -->
+    <footer class="w-full flex flex-col gap-1 shrink-0 pb-0.5">
+      <div class="grid grid-cols-2 gap-2">
+        <!-- DIG MODE BUTTON -->
+        <button id="btn-mode-dig" class="pixel-btn pixel-btn-active py-2.5 px-3 flex items-center justify-center gap-2 text-xs sm:text-sm">
+          <span id="icon-dig-wrap" class="w-5 h-5 flex items-center justify-center"></span>
+          <span>[ DIG ]</span>
+        </button>
+
+        <!-- FLAG MODE BUTTON -->
+        <button id="btn-mode-flag" class="pixel-btn py-2.5 px-3 flex items-center justify-center gap-2 text-xs sm:text-sm">
+          <span id="icon-flag-wrap" class="w-5 h-5 flex items-center justify-center"></span>
+          <span>[ FLAG ]</span>
+        </button>
+      </div>
+
+      <!-- Status / Helper Hint Bar (+ Quick REPORT button once finished) -->
+      <div class="w-full flex items-center justify-between t-bg-panel border t-border-grid px-2 py-0.5">
+        <span id="status-hint" class="font-vt text-base leading-tight t-text-mid truncate">
+          HOLD TILE TO FLAG &bull; TAP CLUE TO CHORD
+        </span>
+        <button id="btn-open-report-bar" class="hidden pixel-btn pixel-btn-active px-1.5 py-0.5 text-[8px] shrink-0 ml-2">
+          [ REPORT ]
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 1: POST-GAME STATS & ZERO-SPOILER DAILY REPORT MODAL
+       ======================================================================= -->
+  <div id="modal-stats" class="hidden fixed inset-0 z-50 modal-overlay flex items-center justify-center p-3">
+    <div class="pixel-box-bright w-full max-w-[420px] max-h-[92dvh] flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between t-bg-recessed border-b-2 t-border-prim px-3 py-2">
+        <span id="stats-modal-title" class="text-xs t-text-primary">DAILY REPORT // #334</span>
+        <button data-close-modal="modal-stats" class="pixel-btn px-2 py-1 text-[10px]">X</button>
+      </div>
+
+      <div class="p-3 overflow-y-auto pixel-scroll flex flex-col gap-3">
+        <!-- SANDBOX / EPHEMERAL EMBED WARNING BADGE (Hidden unless Google Sites raw HTML sandbox or blocked storage detected) -->
+        <div id="stats-sandbox-warning" class="hidden sandbox-warn-box p-2 flex-col gap-1">
+          <div class="text-[8px] leading-snug t-text-primary">
+            &#9888; SAND-BOXED EMBED DETECTED
+          </div>
+          <p class="font-vt text-sm leading-tight t-text-bright m-0">
+            Raw HTML embeds reset browser storage on refresh. Host via 'Embed By URL' or use Save Code in [ &#9881; ] Settings.
+          </p>
+        </div>
+
+        <!-- CURRENT PUZZLE RUN SUMMARY BOX -->
+        <div id="run-summary-card" class="border-2 t-border-mid t-bg-void p-2.5 flex flex-col gap-2.5">
+          <!-- 1. Win or Loss Status Banner -->
+          <div id="outcome-banner" class="w-full py-2 px-2 text-center text-[11px] leading-snug banner-active">
+            MISSION IN PROGRESS
+          </div>
+
+          <!-- 2 & 3. Key Run Metrics: MINES GOT & SOLVE TIME (ONLY ON WIN) -->
+          <div id="run-metrics-grid" class="grid grid-cols-2 gap-2">
+            <div id="mines-got-card" class="t-bg-panel border t-border-muted p-2 flex flex-col items-center justify-center text-center">
+              <span class="font-vt text-base t-text-bright leading-none">MINES GOT</span>
+              <span id="stat-run-mines" class="text-sm sm:text-base t-text-primary mt-1.5">0 / 20</span>
+              <span id="stat-run-mines-sub" class="font-vt text-sm t-text-mid mt-0.5">SAFE: 0%</span>
+            </div>
+
+            <div id="win-time-card" class="t-bg-panel border t-border-muted p-2 flex flex-col items-center justify-center text-center relative">
+              <div class="flex items-center gap-1">
+                <span class="font-vt text-base t-text-bright leading-none">SOLVE TIME</span>
+                <span id="new-best-badge" class="hidden t-pill-solid text-[7px] px-1 py-0.5 leading-none">BEST!</span>
+              </div>
+              <span id="stat-run-time" class="text-sm sm:text-base t-text-primary mt-1.5">--:--</span>
+              <span id="stat-run-status-sub" class="font-vt text-sm t-text-mid mt-0.5">AWARDED ON WIN</span>
+            </div>
+          </div>
+
+          <!-- ZERO-SPOILER SHARE PREVIEW + COPY BUTTON -->
+          <div id="share-section" class="hidden flex-col gap-1.5 pt-1 border-t t-border-grid">
+            <div class="flex items-center justify-between">
+              <span class="text-[8px] t-text-bright">SHARE PREVIEW (SPOILER-FREE)</span>
+              <span class="font-vt text-sm t-text-mid leading-none">ZERO BOARD POSITIONS</span>
+            </div>
+
+            <pre id="share-preview-box" class="share-preview-pre p-2 text-base leading-snug m-0"></pre>
+
+            <button id="btn-share" class="pixel-btn pixel-btn-active w-full py-2.5 text-xs flex items-center justify-center gap-2">
+              <span id="btn-share-label">[ SHARE RESULT ]</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- DAILY CAREER STATS -->
+        <div class="flex flex-col gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] t-text-bright">DAILY CAREER STATS</span>
+            <span id="best-time-label" class="font-vt text-base t-text-primary">BEST WIN: --:--</span>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1.5 text-center">
+            <div class="t-bg-void border t-border-muted py-2 px-1">
+              <div id="lt-played" class="text-xs sm:text-sm t-text-primary">0</div>
+              <div class="font-vt text-sm t-text-mid mt-1 leading-none">PLAYED</div>
+            </div>
+            <div class="t-bg-void border t-border-muted py-2 px-1">
+              <div id="lt-winpct" class="text-xs sm:text-sm t-text-primary">0%</div>
+              <div class="font-vt text-sm t-text-mid mt-1 leading-none">WIN %</div>
+            </div>
+            <div class="t-bg-void border t-border-muted py-2 px-1">
+              <div id="lt-streak" class="text-xs sm:text-sm t-text-primary">0</div>
+              <div class="font-vt text-sm t-text-mid mt-1 leading-none">STREAK</div>
+            </div>
+            <div class="t-bg-void border t-border-muted py-2 px-1">
+              <div id="lt-maxstreak" class="text-xs sm:text-sm t-text-primary">0</div>
+              <div class="font-vt text-sm t-text-mid mt-1 leading-none">MAX</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- NEXT DAILY COUNTDOWN + ARCHIVE / VIEW BOARD ACTIONS -->
+        <div class="border-t t-border-grid pt-2.5 flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="font-vt text-base t-text-mid leading-none">NEXT DAILY CHALLENGE</span>
+            <span id="next-daily-countdown" class="text-xs t-text-primary">00:00:00</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-stats-archive" class="pixel-btn py-2 px-2 text-[9px] text-center">
+              [ ARCHIVE ]
+            </button>
+            <button data-close-modal="modal-stats" class="pixel-btn py-2 px-2 text-[9px] text-center">
+              [ VIEW BOARD ]
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 2: PAST-ONLY ARCHIVE CALENDAR (2026-01-01 <= date < TODAY)
+       ======================================================================= -->
+  <div id="modal-calendar" class="hidden fixed inset-0 z-50 modal-overlay flex items-center justify-center p-3">
+    <div class="pixel-box-bright w-full max-w-[420px] max-h-[92dvh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between t-bg-recessed border-b-2 t-border-prim px-3 py-2">
+        <span class="text-xs t-text-primary">PAST ARCHIVE // LOGS</span>
+        <button data-close-modal="modal-calendar" class="pixel-btn px-2 py-1 text-[10px]">X</button>
+      </div>
+
+      <div class="p-3 overflow-y-auto pixel-scroll flex flex-col gap-2.5">
+        <!-- Return to Today Banner inside Archive Modal when viewing a past puzzle -->
+        <div id="cal-return-today-wrap" class="hidden w-full">
+          <button id="btn-cal-return-today" class="pixel-btn pixel-btn-active w-full py-2 px-3 text-[10px]">
+            [ &#8617; RETURN TO TODAY ]
+          </button>
+        </div>
+
+        <p class="font-vt text-lg leading-tight t-text-bright">
+          Select any past daily mission from Jan 1, 2026 up to yesterday. Today is marked LIVE and future dates unlock day-by-day at midnight.
+        </p>
+
+        <!-- Month / Year Navigation Controls (Strictly bounded Jan 2026 .. Current Month) -->
+        <div class="flex items-center justify-between gap-2 t-bg-void border t-border-muted p-1.5">
+          <button id="cal-prev-month" class="pixel-btn px-3 py-1.5 text-[10px]" aria-label="Previous Month">&lt; PREV</button>
+          <span id="cal-month-year-label" class="text-xs t-text-primary tracking-wide">NOV 2026</span>
+          <button id="cal-next-month" class="pixel-btn px-3 py-1.5 text-[10px]" aria-label="Next Month">NEXT &gt;</button>
+        </div>
+
+        <!-- Day-of-Week Header + Calendar Day Grid -->
+        <div>
+          <div class="grid grid-cols-7 gap-1 text-center font-vt text-base t-text-mid mb-1">
+            <span>MO</span><span>TU</span><span>WE</span><span>TH</span><span>FR</span><span>SA</span><span>SU</span>
+          </div>
+          <div id="cal-days-grid" class="grid grid-cols-7 gap-1"></div>
+        </div>
+
+        <!-- Legend for Archive Badges -->
+        <div class="flex flex-wrap items-center justify-between gap-2 border-t t-border-grid pt-2 font-vt text-base t-text-mid">
+          <span><strong class="t-text-primary">&#10003;</strong> CLEARED</span>
+          <span><strong class="t-text-bright">&#10005;</strong> FAILED</span>
+          <span><strong class="t-text-primary">TODAY</strong> LIVE</span>
+          <span><strong class="t-text-muted">--</strong> LOCKED</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 3: SETTINGS & APPEARANCE (COLOR PALETTES + DARK/LIGHT MODE)
+       ======================================================================= -->
+  <div id="modal-settings" class="hidden fixed inset-0 z-50 modal-overlay flex items-center justify-center p-3">
+    <div class="pixel-box-bright w-full max-w-[420px] max-h-[92dvh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between t-bg-recessed border-b-2 t-border-prim px-3 py-2">
+        <span class="text-xs t-text-primary">SYSTEM SETTINGS</span>
+        <button data-close-modal="modal-settings" class="pixel-btn px-2 py-1 text-[10px]">X</button>
+      </div>
+
+      <div class="p-3 overflow-y-auto pixel-scroll flex flex-col gap-3">
+        <!-- SANDBOX / EPHEMERAL EMBED WARNING BADGE -->
+        <div id="settings-sandbox-warning" class="hidden sandbox-warn-box p-2 flex-col gap-1">
+          <div class="text-[8px] leading-snug t-text-primary">
+            &#9888; SAND-BOXED EMBED DETECTED
+          </div>
+          <p class="font-vt text-sm leading-tight t-text-bright m-0">
+            SAND-BOXED EMBED DETECTED: Raw HTML embeds reset browser storage on refresh. Host via 'Embed By URL' or use Save Code below.
+          </p>
+        </div>
+
+        <!-- STORAGE STATUS INDICATOR -->
+        <div class="flex items-center justify-between px-2 py-1 t-bg-void border t-border-grid">
+          <span class="font-vt text-sm t-text-mid leading-none">STORAGE ENGINE</span>
+          <span id="storage-status-badge" class="font-vt text-sm t-text-primary leading-none">MULTI-LAYER ACTIVE</span>
+        </div>
+
+        <!-- 1. DISPLAY MODE TOGGLE: DARK MODE vs LIGHT MODE -->
+        <div class="t-bg-void border t-border-muted p-2.5 flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] t-text-primary">DISPLAY MODE</span>
+            <span class="font-vt text-base t-text-mid leading-none">HIGH-CONTRAST</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-mode-dark" class="pixel-btn py-2.5 px-2 text-[9px] sm:text-[10px]">
+              [ &#127769; DARK MODE ]
+            </button>
+            <button id="btn-mode-light" class="pixel-btn py-2.5 px-2 text-[9px] sm:text-[10px]">
+              [ &#9728;&#65039; LIGHT MODE ]
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. COLOR PALETTE SWATCHES -->
+        <div class="t-bg-void border t-border-muted p-2.5 flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] t-text-primary">COLOR PALETTE</span>
+            <span id="active-palette-label" class="font-vt text-base t-text-bright leading-none">PHOSPHOR GREEN</span>
+          </div>
+
+          <div class="grid grid-cols-5 gap-1.5">
+            <!-- Green -->
+            <button type="button" data-palette="green" class="swatch-btn p-1.5 flex flex-col items-center gap-1.5" aria-label="Green Theme">
+              <span class="w-6 h-6 border border-black/40 block" style="background:#00ff66; box-shadow: inset -3px -3px 0 #0a5c2b;"></span>
+              <span class="font-vt text-sm leading-none">GREEN</span>
+            </button>
+            <!-- Blue -->
+            <button type="button" data-palette="blue" class="swatch-btn p-1.5 flex flex-col items-center gap-1.5" aria-label="Blue Theme">
+              <span class="w-6 h-6 border border-black/40 block" style="background:#38bdf8; box-shadow: inset -3px -3px 0 #0b4f8a;"></span>
+              <span class="font-vt text-sm leading-none">BLUE</span>
+            </button>
+            <!-- Purple -->
+            <button type="button" data-palette="purple" class="swatch-btn p-1.5 flex flex-col items-center gap-1.5" aria-label="Purple Theme">
+              <span class="w-6 h-6 border border-black/40 block" style="background:#c084fc; box-shadow: inset -3px -3px 0 #5b189a;"></span>
+              <span class="font-vt text-sm leading-none">PURPLE</span>
+            </button>
+            <!-- Red -->
+            <button type="button" data-palette="red" class="swatch-btn p-1.5 flex flex-col items-center gap-1.5" aria-label="Red Theme">
+              <span class="w-6 h-6 border border-black/40 block" style="background:#ff4d5a; box-shadow: inset -3px -3px 0 #9e1b24;"></span>
+              <span class="font-vt text-sm leading-none">RED</span>
+            </button>
+            <!-- Amber -->
+            <button type="button" data-palette="amber" class="swatch-btn p-1.5 flex flex-col items-center gap-1.5" aria-label="Amber Theme">
+              <span class="w-6 h-6 border border-black/40 block" style="background:#ffb000; box-shadow: inset -3px -3px 0 #7c3f00;"></span>
+              <span class="font-vt text-sm leading-none">AMBER</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. AUDIO, HAPTICS & CRT SCANLINES -->
+        <div class="t-bg-void border t-border-muted p-2.5 flex flex-col gap-2">
+          <span class="text-[10px] t-text-primary">FEEDBACK &amp; DISPLAY FX</span>
+
+          <div class="flex items-center justify-between py-1 border-b t-border-grid">
+            <div class="flex flex-col">
+              <span class="font-vt text-lg t-text-primary leading-none">8-BIT SOUND FX</span>
+              <span class="font-vt text-sm t-text-mid">Synthesized chiptune audio</span>
+            </div>
+            <button id="btn-setting-sfx" class="pixel-btn px-3 py-1.5 text-[9px] min-w-[74px]">ON</button>
+          </div>
+
+          <div class="flex items-center justify-between py-1 border-b t-border-grid">
+            <div class="flex flex-col">
+              <span class="font-vt text-lg t-text-primary leading-none">HAPTIC VIBRATION</span>
+              <span class="font-vt text-sm t-text-mid">Tactile pulse on hold-flag</span>
+            </div>
+            <button id="btn-setting-haptics" class="pixel-btn px-3 py-1.5 text-[9px] min-w-[74px]">ON</button>
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <div class="flex flex-col">
+              <span class="font-vt text-lg t-text-primary leading-none">CRT SCANLINES</span>
+              <span class="font-vt text-sm t-text-mid">Retro monitor raster lines</span>
+            </div>
+            <button id="btn-setting-scanlines" class="pixel-btn px-3 py-1.5 text-[9px] min-w-[74px]">ON</button>
+          </div>
+        </div>
+
+        <!-- 4. DATA BACKUP / SYNC CODE (PORTABLE BASE64URL EXPORT & RESTORE) -->
+        <div class="t-bg-void border t-border-muted p-2.5 flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] t-text-primary">DATA BACKUP / SYNC CODE</span>
+            <span class="font-vt text-sm t-text-mid leading-none">STATS + THEME</span>
+          </div>
+          <p class="font-vt text-sm leading-tight t-text-bright m-0">
+            Back up or transfer your chosen color palette, light/dark mode, career streaks, and daily history anywhere.
+          </p>
+
+          <button id="btn-copy-save-code" type="button" class="pixel-btn w-full py-2 px-2 text-[9px]">
+            [ COPY SAVE CODE ]
+          </button>
+
+          <div class="flex items-stretch gap-1.5 pt-0.5">
+            <input
+              id="input-restore-code"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Paste MD2-... save code here"
+              class="pixel-input flex-1 min-w-0 px-2 py-1 text-base leading-none"
+            />
+            <button id="btn-restore-save-code" type="button" class="pixel-btn px-2.5 py-1.5 text-[9px] shrink-0">
+              [ RESTORE CODE ]
+            </button>
+          </div>
+
+          <div id="sync-code-feedback" class="hidden font-vt text-sm leading-tight t-text-primary"></div>
+        </div>
+
+        <button data-close-modal="modal-settings" class="pixel-btn pixel-btn-active w-full py-2.5 text-[10px]">
+          [ SAVE &amp; RESUME ]
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 4: HOW TO PLAY & CLUE LEGEND
+       ======================================================================= -->
+  <div id="modal-help" class="hidden fixed inset-0 z-50 modal-overlay flex items-center justify-center p-3">
+    <div class="pixel-box-bright w-full max-w-[420px] max-h-[92dvh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between t-bg-recessed border-b-2 t-border-prim px-3 py-2">
+        <span class="text-xs t-text-primary">FIELD MANUAL // RULES</span>
+        <button data-close-modal="modal-help" class="pixel-btn px-2 py-1 text-[10px]">X</button>
+      </div>
+
+      <div class="p-3 overflow-y-auto pixel-scroll flex flex-col gap-3 font-vt text-lg leading-snug t-text-bright">
+        <div class="t-bg-void border t-border-muted p-2.5">
+          <div class="font-['Press_Start_2P'] text-[10px] t-text-primary mb-1">100% NO-GUESSING DAILY</div>
+          <p>
+            Everyone receives the identical 9&times;12 minefield (20 mines) each calendar day. Every board begins with a pre-opened safe pocket and is verified by a deterministic human-logic solver so you never have to guess.
+          </p>
+        </div>
+
+        <div class="t-bg-void border t-border-muted p-2.5 flex flex-col gap-1.5">
+          <div class="font-['Press_Start_2P'] text-[10px] t-text-primary">MOBILE &amp; DESKTOP CONTROLS</div>
+          <div><span class="t-text-primary">[ DIG ] / [ FLAG ]:</span> Switch tap modes using the bottom thumb bar (or press <span class="t-text-primary">F</span>).</div>
+          <div><span class="t-text-primary">HOLD TO FLAG:</span> Long-press (~220ms) any hidden tile in DIG mode (or right-click) to plant/remove a flag.</div>
+          <div><span class="t-text-primary">CHORDING:</span> Tap any revealed clue number once its adjacent flags match the clue to uncover all remaining hidden neighbors.</div>
+          <div><span class="t-text-primary">SPOILER-FREE SHARE:</span> Share your daily score bar and clear time without revealing any board coordinates.</div>
+        </div>
+
+        <!-- Clue Luminance & Badge Legend -->
+        <div class="t-bg-void border t-border-muted p-2.5">
+          <div class="font-['Press_Start_2P'] text-[10px] t-text-primary mb-2">CLUE NUMBER SCALE (1-8)</div>
+          <div class="grid grid-cols-6 gap-1.5 font-['Press_Start_2P'] text-xs text-center">
+            <div class="t-bg-revealed border t-border-grid h-8 flex items-center justify-center num-1">1</div>
+            <div class="t-bg-revealed border t-border-grid h-8 flex items-center justify-center num-2">2</div>
+            <div class="t-bg-revealed border t-border-grid h-8 flex items-center justify-center num-3">3</div>
+            <div class="t-bg-revealed border t-border-grid h-8 flex items-center justify-center"><span class="num-4">4</span></div>
+            <div class="t-bg-revealed border t-border-grid h-8 flex items-center justify-center"><span class="num-high-badge">5</span></div>
+            <div class="t-bg-revealed border t-border-grid h-8 flex items-center justify-center"><span class="num-high-badge">6+</span></div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between border-t t-border-grid pt-2">
+          <button id="btn-help-open-settings" class="pixel-btn px-2.5 py-1.5 font-['Press_Start_2P'] text-[9px]">
+            [ &#9881; THEMES ]
+          </button>
+          <button data-close-modal="modal-help" class="pixel-btn pixel-btn-active px-3 py-1.5 font-['Press_Start_2P'] text-[9px]">
+            [ DEPLOY ]
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       MINES // DAILY — CORE CONSTANTS & THEME-ADAPTIVE PIXEL SPRITE ENGINE
+       ========================================================================= */
+    const COLS = 9;
+    const ROWS = 12;
+    const TOTAL_CELLS = COLS * ROWS; // 108
+    const TOTAL_MINES = 20;
+    const SAFE_CELLS = TOTAL_CELLS - TOTAL_MINES; // 88
+    const LAUNCH_DATE_STR = '2026-01-01';
+    const LAUNCH_YEAR = 2026;
+    const LAUNCH_MONTH = 1;
+    const EPOCH_UTC = Date.UTC(2026, 0, 1); // 2026-01-01 = Daily #1
+
+    const STORAGE_KEYS = {
+      STATS: 'mines_daily_v2_career_stats',
+      RUNS: 'mines_daily_v2_saved_runs',
+      ARCHIVE: 'mines_daily_v2_archive_summary',
+      SETTINGS: 'mines_daily_v2_settings',
+      UNIFIED: 'mines_daily_v2_unified_bundle'
+    };
+
+    const COOKIE_KEYS = {
+      CFG: 'md_v2_cfg',
+      STATS: 'md_v2_st',
+      HIST: 'md_v2_hi',
+      CUR: 'md_v2_cur'
+    };
+
+    const PALETTE_META = {
+      green:  { name: 'PHOSPHOR GREEN', emoji: '🟩' },
+      blue:   { name: 'CYBER BLUE',     emoji: '🟦' },
+      purple: { name: 'NEON PURPLE',    emoji: '🟪' },
+      red:    { name: 'CRIMSON RED',    emoji: '🟥' },
+      amber:  { name: 'RETRO AMBER',    emoji: '🟧' }
+    };
+
+    /* Custom 16x16 Pixel-Art SVG Sprites Driven by CSS Theme Variables */
+    const PIXEL_SPRITES = {
+      // Spiked Naval Mine (16x16)
+      mine: () => `
+        <svg viewBox="0 0 16 16" class="w-[78%] h-[78%]" shape-rendering="crispEdges">
+          <rect x="7" y="1" width="2" height="14" fill="var(--accent-primary)"/>
+          <rect x="1" y="7" width="14" height="2" fill="var(--accent-primary)"/>
+          <rect x="3" y="3" width="2" height="2" fill="var(--accent-primary)"/>
+          <rect x="11" y="3" width="2" height="2" fill="var(--accent-primary)"/>
+          <rect x="3" y="11" width="2" height="2" fill="var(--accent-primary)"/>
+          <rect x="11" y="11" width="2" height="2" fill="var(--accent-primary)"/>
+          <rect x="4" y="5" width="8" height="6" fill="var(--accent-primary)"/>
+          <rect x="5" y="4" width="6" height="8" fill="var(--accent-primary)"/>
+          <rect x="5" y="5" width="2" height="2" fill="var(--bg-revealed)"/>
+          <rect x="6" y="6" width="1" height="1" fill="var(--accent-bright)"/>
+        </svg>`,
+
+      // Detonated Mine (High-contrast burst on --explode-bg)
+      mineInverted: () => `
+        <svg viewBox="0 0 16 16" class="w-[84%] h-[84%]" shape-rendering="crispEdges">
+          <rect x="7" y="0" width="2" height="16" fill="var(--explode-fg)"/>
+          <rect x="0" y="7" width="16" height="2" fill="var(--explode-fg)"/>
+          <rect x="2" y="2" width="2" height="2" fill="var(--explode-fg)"/>
+          <rect x="12" y="2" width="2" height="2" fill="var(--explode-fg)"/>
+          <rect x="2" y="12" width="2" height="2" fill="var(--explode-fg)"/>
+          <rect x="12" y="12" width="2" height="2" fill="var(--explode-fg)"/>
+          <rect x="4" y="5" width="8" height="6" fill="var(--explode-fg)"/>
+          <rect x="5" y="4" width="6" height="8" fill="var(--explode-fg)"/>
+          <rect x="6" y="6" width="4" height="4" fill="var(--explode-bg)"/>
+          <rect x="7" y="7" width="2" height="2" fill="var(--explode-fg)"/>
+        </svg>`,
+
+      // Wrongly Placed Flag (X over muted mine silhouette)
+      wrongFlag: () => `
+        <svg viewBox="0 0 16 16" class="w-[82%] h-[82%]" shape-rendering="crispEdges">
+          <rect x="5" y="4" width="6" height="8" fill="var(--accent-muted)"/>
+          <rect x="4" y="5" width="8" height="6" fill="var(--accent-muted)"/>
+          <rect x="2" y="2" width="2" height="2" fill="var(--flag-accent)"/>
+          <rect x="4" y="4" width="2" height="2" fill="var(--flag-accent)"/>
+          <rect x="6" y="6" width="4" height="4" fill="var(--flag-accent)"/>
+          <rect x="10" y="10" width="2" height="2" fill="var(--flag-accent)"/>
+          <rect x="12" y="12" width="2" height="2" fill="var(--flag-accent)"/>
+          <rect x="12" y="2" width="2" height="2" fill="var(--flag-accent)"/>
+          <rect x="10" y="4" width="2" height="2" fill="var(--flag-accent)"/>
+          <rect x="4" y="10" width="2" height="2" fill="var(--flag-accent)"/>
+          <rect x="2" y="12" width="2" height="2" fill="var(--flag-accent)"/>
+        </svg>`,
+
+      // Tactical Pixel Flag (16x16)
+      flag: () => `
+        <svg viewBox="0 0 16 16" class="w-[78%] h-[78%] flag-anim" shape-rendering="crispEdges">
+          <rect x="8" y="2" width="2" height="11" fill="var(--flag-pole)"/>
+          <rect x="4" y="12" width="8" height="2" fill="var(--accent-mid)"/>
+          <rect x="3" y="3" width="6" height="5" fill="var(--flag-accent)"/>
+          <rect x="2" y="4" width="2" height="3" fill="var(--flag-accent)"/>
+          <rect x="4" y="4" width="2" height="2" fill="var(--bg-revealed)"/>
+        </svg>`,
+
+      // Shovel / Pickaxe Icon for DIG Mode
+      digIcon: () => `
+        <svg viewBox="0 0 16 16" class="w-full h-full" shape-rendering="crispEdges">
+          <rect x="9" y="2" width="5" height="2" fill="currentColor"/>
+          <rect x="12" y="4" width="2" height="3" fill="currentColor"/>
+          <rect x="7" y="4" width="3" height="2" fill="currentColor"/>
+          <rect x="9" y="6" width="2" height="3" fill="currentColor"/>
+          <rect x="7" y="7" width="2" height="2" fill="currentColor"/>
+          <rect x="5" y="9" width="2" height="2" fill="currentColor"/>
+          <rect x="3" y="11" width="2" height="2" fill="currentColor"/>
+          <rect x="2" y="12" width="2" height="2" fill="currentColor"/>
+        </svg>`,
+
+      flagIcon: () => `
+        <svg viewBox="0 0 16 16" class="w-full h-full" shape-rendering="crispEdges">
+          <rect x="8" y="2" width="2" height="11" fill="currentColor"/>
+          <rect x="4" y="12" width="8" height="2" fill="currentColor"/>
+          <rect x="3" y="3" width="6" height="5" fill="currentColor"/>
+          <rect x="2" y="4" width="2" height="3" fill="currentColor"/>
+        </svg>`,
+
+      // Audio Toggle Icons
+      soundOn: () => `
+        <svg viewBox="0 0 16 16" class="w-full h-full" shape-rendering="crispEdges">
+          <rect x="2" y="6" width="3" height="4" fill="currentColor"/>
+          <rect x="5" y="4" width="2" height="8" fill="currentColor"/>
+          <rect x="7" y="2" width="2" height="12" fill="currentColor"/>
+          <rect x="11" y="5" width="1" height="6" fill="var(--accent-mid)"/>
+          <rect x="13" y="3" width="1" height="10" fill="currentColor"/>
+        </svg>`,
+
+      soundOff: () => `
+        <svg viewBox="0 0 16 16" class="w-full h-full" shape-rendering="crispEdges">
+          <rect x="2" y="6" width="3" height="4" fill="var(--accent-muted)"/>
+          <rect x="5" y="4" width="2" height="8" fill="var(--accent-muted)"/>
+          <rect x="7" y="2" width="2" height="12" fill="var(--accent-muted)"/>
+          <rect x="10" y="5" width="2" height="2" fill="currentColor"/>
+          <rect x="13" y="5" width="2" height="2" fill="currentColor"/>
+          <rect x="11" y="7" width="3" height="2" fill="currentColor"/>
+          <rect x="10" y="9" width="2" height="2" fill="currentColor"/>
+          <rect x="13" y="9" width="2" height="2" fill="currentColor"/>
+        </svg>`,
+
+      // Pixel Gear Settings Icon (16x16)
+      gear: () => `
+        <svg viewBox="0 0 16 16" class="w-full h-full" shape-rendering="crispEdges">
+          <rect x="6" y="1" width="4" height="2" fill="currentColor"/>
+          <rect x="6" y="13" width="4" height="2" fill="currentColor"/>
+          <rect x="1" y="6" width="2" height="4" fill="currentColor"/>
+          <rect x="13" y="6" width="2" height="4" fill="currentColor"/>
+          <rect x="3" y="3" width="2" height="2" fill="currentColor"/>
+          <rect x="11" y="3" width="2" height="2" fill="currentColor"/>
+          <rect x="3" y="11" width="2" height="2" fill="currentColor"/>
+          <rect x="11" y="11" width="2" height="2" fill="currentColor"/>
+          <rect x="4" y="4" width="8" height="8" fill="currentColor"/>
+          <rect x="6" y="6" width="4" height="4" fill="var(--tile-fill)"/>
+        </svg>`,
+
+      // Archive Calendar Icon
+      calendar: () => `
+        <svg viewBox="0 0 16 16" class="w-full h-full" shape-rendering="crispEdges">
+          <rect x="2" y="3" width="12" height="11" fill="none" stroke="currentColor" stroke-width="2"/>
+          <rect x="4" y="1" width="2" height="3" fill="var(--accent-mid)"/>
+          <rect x="10" y="1" width="2" height="3" fill="var(--accent-mid)"/>
+          <rect x="3" y="5" width="10" height="2" fill="currentColor"/>
+          <rect x="4" y="8" width="2" height="2" fill="currentColor"/>
+          <rect x="7" y="8" width="2" height="2" fill="var(--accent-mid)"/>
+          <rect x="10" y="8" width="2" height="2" fill="currentColor"/>
+          <rect x="4" y="11" width="2" height="2" fill="var(--accent-mid)"/>
+          <rect x="7" y="11" width="2" height="2" fill="currentColor"/>
+        </svg>`,
+
+      // Stats Report Icon
+      stats: () => `
+        <svg viewBox="0 0 16 16" class="w-full h-full" shape-rendering="crispEdges">
+          <rect x="2" y="9" width="3" height="5" fill="var(--accent-mid)"/>
+          <rect x="6" y="4" width="4" height="10" fill="currentColor"/>
+          <rect x="11" y="6" width="3" height="8" fill="var(--accent-bright)"/>
+          <rect x="1" y="14" width="14" height="1" fill="currentColor"/>
+        </svg>`,
+
+      // HUD Commander Pixel Faces: Idle, Tense (:O), Victory (Sunglasses), Defeat (X-Eyes)
+      faceIdle: () => `
+        <svg viewBox="0 0 16 16" class="w-full h-full" shape-rendering="crispEdges">
+          <rect x="3" y="2" width="10" height="12" fill="var(--accent-primary)"/>
+          <rect x="2" y="3" width="12" height="10" fill="var(--accent-primary)"/>
+          <rect x="4" y="5" width="2" height="2" fill="var(--ink-on-accent)"/>
+          <rect x="10" y="5" width="2" height="2" fill="var(--ink-on-accent)"/>
+          <rect x="5" y="11" width="6" height="1" fill="var(--ink-on-accent)"/>
+          <rect x="4" y="10" width="1" height="1" fill="var(--ink-on-accent)"/>
+          <rect x="11" y="10" width="1" height="1" fill="var(--ink-on-accent)"/>
+        </svg>`,
+
+      faceTense: () => `
+        <svg viewBox="0 0 16 16" class="w-full h-full" shape-rendering="crispEdges">
+          <rect x="3" y="2" width="10" height="12" fill="var(--accent-bright)"/>
+          <rect x="2" y="3" width="12" height="10" fill="var(--accent-bright)"/>
+          <rect x="4" y="5" width="2" height="2" fill="var(--ink-on-accent)"/>
+          <rect x="10" y="5" width="2" height="2" fill="var(--ink-on-accent)"/>
+          <rect x="6" y="9" width="4" height="4" fill="var(--ink-on-accent)"/>
+          <rect x="7" y="10" width="2" height="2" fill="var(--accent-bright)"/>
+        </svg>`,
+
+      faceWin: () => `
+        <svg viewBox="0 0 16 16" class="w-full h-full" shape-rendering="crispEdges">
+          <rect x="3" y="2" width="10" height="12" fill="var(--accent-primary)"/>
+          <rect x="2" y="3" width="12" height="10" fill="var(--accent-primary)"/>
+          <rect x="2" y="5" width="12" height="1" fill="var(--ink-on-accent)"/>
+          <rect x="3" y="6" width="4" height="3" fill="var(--ink-on-accent)"/>
+          <rect x="9" y="6" width="4" height="3" fill="var(--ink-on-accent)"/>
+          <rect x="4" y="6" width="1" height="1" fill="var(--accent-primary)"/>
+          <rect x="10" y="6" width="1" height="1" fill="var(--accent-primary)"/>
+          <rect x="4" y="10" width="1" height="1" fill="var(--ink-on-accent)"/>
+          <rect x="11" y="10" width="1" height="1" fill="var(--ink-on-accent)"/>
+          <rect x="5" y="11" width="6" height="1" fill="var(--ink-on-accent)"/>
+        </svg>`,
+
+      faceLose: () => `
+        <svg viewBox="0 0 16 16" class="w-full h-full" shape-rendering="crispEdges">
+          <rect x="3" y="2" width="10" height="12" fill="var(--explode-bg)"/>
+          <rect x="2" y="3" width="12" height="10" fill="var(--explode-bg)"/>
+          <rect x="3" y="5" width="1" height="1" fill="var(--explode-fg)"/>
+          <rect x="5" y="5" width="1" height="1" fill="var(--explode-fg)"/>
+          <rect x="4" y="6" width="1" height="1" fill="var(--explode-fg)"/>
+          <rect x="3" y="7" width="1" height="1" fill="var(--explode-fg)"/>
+          <rect x="5" y="7" width="1" height="1" fill="var(--explode-fg)"/>
+          <rect x="10" y="5" width="1" height="1" fill="var(--explode-fg)"/>
+          <rect x="12" y="5" width="1" height="1" fill="var(--explode-fg)"/>
+          <rect x="11" y="6" width="1" height="1" fill="var(--explode-fg)"/>
+          <rect x="10" y="7" width="1" height="1" fill="var(--explode-fg)"/>
+          <rect x="12" y="7" width="1" height="1" fill="var(--explode-fg)"/>
+          <rect x="5" y="10" width="6" height="1" fill="var(--explode-fg)"/>
+          <rect x="4" y="11" width="1" height="1" fill="var(--explode-fg)"/>
+          <rect x="11" y="11" width="1" height="1" fill="var(--explode-fg)"/>
+        </svg>`
+    };
+
+    /* =========================================================================
+       RETRO 8-BIT WEB AUDIO CHIPTUNE SOUND ENGINE
+       ========================================================================= */
+    class RetroSoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      unlock() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+
+      playTone(freqStart, freqEnd, durationSec, type = 'square', gainPeak = 0.08, delaySec = 0) {
+        if (this.muted || !this.ctx) return;
+        try {
+          const now = this.ctx.currentTime + delaySec;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freqStart, now);
+          if (freqEnd !== freqStart) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + durationSec);
+          }
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(gainPeak, now + 0.006);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + durationSec + 0.01);
+        } catch (_) {}
+      }
+
+      revealSingle() {
+        this.playTone(520, 680, 0.045, 'square', 0.065);
+      }
+
+      cascade(count) {
+        if (this.muted || !this.ctx) return;
+        const steps = Math.min(7, Math.max(2, Math.ceil(count / 4)));
+        const scale = [392, 440, 523.25, 587.33, 659.25, 783.99, 1046.5];
+        for (let i = 0; i < steps; i++) {
+          this.playTone(scale[i], scale[i] * 1.04, 0.045, 'square', 0.055, i * 0.032);
+        }
+      }
+
+      flagPlace() {
+        this.playTone(440, 440, 0.045, 'square', 0.065, 0);
+        this.playTone(660, 660, 0.06, 'square', 0.065, 0.045);
+      }
+
+      flagRemove() {
+        this.playTone(660, 660, 0.045, 'square', 0.06, 0);
+        this.playTone(440, 440, 0.06, 'square', 0.06, 0.045);
+      }
+
+      chord() {
+        this.playTone(587.33, 740, 0.045, 'square', 0.06, 0);
+        this.playTone(783.99, 987.77, 0.055, 'square', 0.06, 0.035);
+      }
+
+      chordBlocked() {
+        this.playTone(180, 140, 0.05, 'triangle', 0.07, 0);
+      }
+
+      uiClick() {
+        this.playTone(760, 760, 0.025, 'square', 0.04, 0);
+      }
+
+      explode() {
+        if (this.muted || !this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const bufferSize = Math.floor(this.ctx.sampleRate * 0.36);
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          let sampleHold = 0;
+          for (let i = 0; i < bufferSize; i++) {
+            if (i % 5 === 0) {
+              sampleHold = ((i * 16807) % 2147483647) / 1073741824 - 1;
+            }
+            data[i] = sampleHold;
+          }
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = buffer;
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(950, now);
+          filter.frequency.exponentialRampToValueAtTime(85, now + 0.35);
+
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          noise.start(now);
+
+          this.playTone(170, 38, 0.38, 'sawtooth', 0.13, 0);
+          this.playTone(115, 30, 0.42, 'square', 0.1, 0.03);
+        } catch (_) {}
+      }
+
+      victory() {
+        if (this.muted || !this.ctx) return;
+        const notes = [
+          { f: 523.25, d: 0.09, t: 0.00 }, // C5
+          { f: 659.25, d: 0.09, t: 0.10 }, // E5
+          { f: 783.99, d: 0.09, t: 0.20 }, // G5
+          { f: 1046.5, d: 0.12, t: 0.30 }, // C6
+          { f: 783.99, d: 0.08, t: 0.44 }, // G5
+          { f: 1046.5, d: 0.26, t: 0.54 }  // C6
+        ];
+        notes.forEach(n => this.playTone(n.f, n.f, n.d, 'square', 0.08, n.t));
+      }
+    }
+
+    const sfx = new RetroSoundEngine();
+
+    /* =========================================================================
+       DETERMINISTIC SEEDED PRNG (cyrb128 + sfc32) — SUPPORTS 2026 -> 2028+
+       ========================================================================= */
+    function cyrb128(str) {
+      let h1 = 1779033703, h2 = 3144134277, h3 = 1013904242, h4 = 2773480762;
+      for (let i = 0, k; i < str.length; i++) {
+        k = str.charCodeAt(i);
+        h1 = h2 ^ Math.imul(h1 ^ k, 597399067);
+        h2 = h3 ^ Math.imul(h2 ^ k, 2869860233);
+        h3 = h4 ^ Math.imul(h3 ^ k, 951274213);
+        h4 = h1 ^ Math.imul(h4 ^ k, 2716044179);
+      }
+      h1 = Math.imul(h3 ^ (h1 >>> 18), 597399067);
+      h2 = Math.imul(h4 ^ (h2 >>> 22), 2869860233);
+      h3 = Math.imul(h1 ^ (h3 >>> 17), 951274213);
+      h4 = Math.imul(h2 ^ (h4 >>> 19), 2716044179);
+      return [(h1 ^ h2 ^ h3 ^ h4) >>> 0, (h2 ^ h1) >>> 0, (h3 ^ h1) >>> 0, (h4 ^ h1) >>> 0];
+    }
+
+    function sfc32(a, b, c, d) {
+      return function () {
+        a >>>= 0; b >>>= 0; c >>>= 0; d >>>= 0;
+        let t = (a + b) | 0;
+        a = b ^ (b >>> 9);
+        b = (c + (c << 3)) | 0;
+        c = (c << 21) | (c >>> 11);
+        d = (d + 1) | 0;
+        t = (t + d) | 0;
+        c = (c + t) | 0;
+        return (t >>> 0) / 4294967296;
+      };
+    }
+
+    function createSeededRng(seedString) {
+      const seed = cyrb128(seedString);
+      return sfc32(seed[0], seed[1], seed[2], seed[3]);
+    }
+
+    /* Precompute neighbors for all 108 cells */
+    const NEIGHBORS = Array.from({ length: TOTAL_CELLS }, (_, idx) => {
+      const r = Math.floor(idx / COLS);
+      const c = idx % COLS;
+      const list = [];
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          if (dr === 0 && dc === 0) continue;
+          const nr = r + dr;
+          const nc = c + dc;
+          if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) {
+            list.push(nr * COLS + nc);
+          }
+        }
+      }
+      return list;
+    });
+
+    /* =========================================================================
+       100% NO-GUESSING HUMAN-LOGIC SOLVER & DETERMINISTIC BOARD GENERATOR
+       ========================================================================= */
+    function isBoardLogicallySolvable(mines, clues, startIdx) {
+      // 0 = unknown, 1 = revealed safe, 2 = flagged mine
+      const stateArr = new Uint8Array(TOTAL_CELLS);
+      let revealedCount = 0;
+      let flaggedCount = 0;
+
+      const revealSafe = (idx) => {
+        if (stateArr[idx] !== 0) return true;
+        if (mines[idx]) return false;
+        const queue = [idx];
+        stateArr[idx] = 1;
+        revealedCount++;
+        let head = 0;
+        while (head < queue.length) {
+          const cur = queue[head++];
+          if (clues[cur] === 0) {
+            const nbs = NEIGHBORS[cur];
+            for (let i = 0; i < nbs.length; i++) {
+              const nb = nbs[i];
+              if (stateArr[nb] === 0 && !mines[nb]) {
+                stateArr[nb] = 1;
+                revealedCount++;
+                queue.push(nb);
+              }
+            }
+          }
+        }
+        return true;
+      };
+
+      const flagMine = (idx) => {
+        if (stateArr[idx] === 0) {
+          stateArr[idx] = 2;
+          flaggedCount++;
+        }
+      };
+
+      revealSafe(startIdx);
+
+      while (revealedCount < SAFE_CELLS) {
+        let progressed = false;
+
+        // 1. Single-Cell Constraint Completion
+        for (let idx = 0; idx < TOTAL_CELLS; idx++) {
+          if (stateArr[idx] !== 1) continue;
+          const clue = clues[idx];
+          if (clue === 0) continue;
+
+          const nbs = NEIGHBORS[idx];
+          let flags = 0;
+          let unknowns = 0;
+          for (let i = 0; i < nbs.length; i++) {
+            const st = stateArr[nbs[i]];
+            if (st === 2) flags++;
+            else if (st === 0) unknowns++;
+          }
+          if (unknowns === 0) continue;
+
+          if (flags === clue) {
+            for (let i = 0; i < nbs.length; i++) {
+              if (stateArr[nbs[i]] === 0) {
+                revealSafe(nbs[i]);
+                progressed = true;
+              }
+            }
+          } else if (flags + unknowns === clue) {
+            for (let i = 0; i < nbs.length; i++) {
+              if (stateArr[nbs[i]] === 0) {
+                flagMine(nbs[i]);
+                progressed = true;
+              }
+            }
+          }
+        }
+
+        if (progressed) continue;
+
+        // Global Remaining Mine Bounds Check
+        const remainingMines = TOTAL_MINES - flaggedCount;
+        const totalUnknowns = TOTAL_CELLS - revealedCount - flaggedCount;
+
+        if (remainingMines === 0 && totalUnknowns > 0) {
+          for (let idx = 0; idx < TOTAL_CELLS; idx++) {
+            if (stateArr[idx] === 0) revealSafe(idx);
+          }
+          break;
+        }
+        if (remainingMines === totalUnknowns && totalUnknowns > 0) {
+          for (let idx = 0; idx < TOTAL_CELLS; idx++) {
+            if (stateArr[idx] === 0) flagMine(idx);
+          }
+          break;
+        }
+
+        // Active Frontier Constraints
+        const constraints = [];
+        for (let idx = 0; idx < TOTAL_CELLS; idx++) {
+          if (stateArr[idx] !== 1 || clues[idx] === 0) continue;
+          const nbs = NEIGHBORS[idx];
+          let flags = 0;
+          const unkCells = [];
+          for (let i = 0; i < nbs.length; i++) {
+            const nb = nbs[i];
+            if (stateArr[nb] === 2) flags++;
+            else if (stateArr[nb] === 0) unkCells.push(nb);
+          }
+          if (unkCells.length > 0) {
+            constraints.push({
+              cells: unkCells,
+              minesLeft: clues[idx] - flags
+            });
+          }
+        }
+
+        // 2. Pairwise Subset & Overlap Deduction
+        for (let i = 0; i < constraints.length; i++) {
+          const A = constraints[i];
+          for (let j = 0; j < constraints.length; j++) {
+            if (i === j) continue;
+            const B = constraints[j];
+
+            let shared = 0;
+            for (let a = 0; a < A.cells.length; a++) {
+              if (B.cells.includes(A.cells[a])) shared++;
+            }
+            if (shared === 0) continue;
+
+            const onlyA = A.cells.filter(x => !B.cells.includes(x));
+            const onlyB = B.cells.filter(x => !A.cells.includes(x));
+
+            if (B.minesLeft - A.minesLeft === onlyB.length && (onlyB.length > 0 || onlyA.length > 0)) {
+              for (let k = 0; k < onlyB.length; k++) {
+                if (stateArr[onlyB[k]] === 0) {
+                  flagMine(onlyB[k]);
+                  progressed = true;
+                }
+              }
+              for (let k = 0; k < onlyA.length; k++) {
+                if (stateArr[onlyA[k]] === 0) {
+                  revealSafe(onlyA[k]);
+                  progressed = true;
+                }
+              }
+            }
+          }
+          if (progressed) break;
+        }
+
+        if (progressed) continue;
+        if (constraints.length === 0) break;
+
+        // 3. Connected-Frontier Component Backtracking Solver (with global mine count bounds)
+        const cellToConstraints = new Map();
+        constraints.forEach((con, cIdx) => {
+          con.cells.forEach(cell => {
+            if (!cellToConstraints.has(cell)) cellToConstraints.set(cell, []);
+            cellToConstraints.get(cell).push(cIdx);
+          });
+        });
+
+        const frontierCells = Array.from(cellToConstraints.keys());
+        const nonFrontierCount = totalUnknowns - frontierCells.length;
+        const visitedCells = new Set();
+        const visitedCons = new Set();
+        const components = [];
+
+        for (let f = 0; f < frontierCells.length; f++) {
+          const startCell = frontierCells[f];
+          if (visitedCells.has(startCell)) continue;
+
+          const compCells = [];
+          const compCons = [];
+          const q = [startCell];
+          visitedCells.add(startCell);
+
+          while (q.length > 0) {
+            const u = q.pop();
+            compCells.push(u);
+            const cIndices = cellToConstraints.get(u);
+            for (let ci = 0; ci < cIndices.length; ci++) {
+              const cIdx = cIndices[ci];
+              if (!visitedCons.has(cIdx)) {
+                visitedCons.add(cIdx);
+                compCons.push(constraints[cIdx]);
+                const conCells = constraints[cIdx].cells;
+                for (let k = 0; k < conCells.length; k++) {
+                  const v = conCells[k];
+                  if (!visitedCells.has(v)) {
+                    visitedCells.add(v);
+                    q.push(v);
+                  }
+                }
+              }
+            }
+          }
+          components.push({ cells: compCells, cons: compCons });
+        }
+
+        const singleComponent = components.length === 1;
+        for (let c = 0; c < components.length; c++) {
+          const comp = components[c];
+          const n = comp.cells.length;
+          if (n > 15) continue;
+
+          const localIdxMap = new Map();
+          comp.cells.forEach((boardCell, idx) => localIdxMap.set(boardCell, idx));
+
+          const localCons = comp.cons.map(con => ({
+            vars: con.cells.map(cell => localIdxMap.get(cell)),
+            target: con.minesLeft
+          }));
+
+          const minMinesInComp = singleComponent ? Math.max(0, remainingMines - nonFrontierCount) : 0;
+          const maxMinesInComp = Math.min(n, remainingMines);
+
+          const assign = new Int8Array(n).fill(-1);
+          let validSolutions = 0;
+          const mineHits = new Int32Array(n);
+
+          const varChecks = Array.from({ length: n }, () => []);
+          localCons.forEach(lc => {
+            lc.vars.forEach(v => varChecks[v].push(lc));
+          });
+
+          const backtrack = (vIdx, minesPlaced) => {
+            if (minesPlaced > maxMinesInComp) return;
+            if (minesPlaced + (n - vIdx) < minMinesInComp) return;
+
+            if (vIdx === n) {
+              validSolutions++;
+              for (let k = 0; k < n; k++) {
+                if (assign[k] === 1) mineHits[k]++;
+              }
+              return;
+            }
+
+            for (let val = 0; val <= 1; val++) {
+              assign[vIdx] = val;
+              let feasible = true;
+              const checks = varChecks[vIdx];
+              for (let chk = 0; chk < checks.length; chk++) {
+                const lc = checks[chk];
+                let m = 0;
+                let u = 0;
+                for (let w = 0; w < lc.vars.length; w++) {
+                  const av = assign[lc.vars[w]];
+                  if (av === 1) m++;
+                  else if (av === -1) u++;
+                }
+                if (m > lc.target || m + u < lc.target) {
+                  feasible = false;
+                  break;
+                }
+              }
+              if (feasible) {
+                backtrack(vIdx + 1, minesPlaced + val);
+              }
+            }
+            assign[vIdx] = -1;
+          };
+
+          backtrack(0, 0);
+
+          if (validSolutions > 0) {
+            for (let k = 0; k < n; k++) {
+              const boardIdx = comp.cells[k];
+              if (mineHits[k] === 0 && stateArr[boardIdx] === 0) {
+                revealSafe(boardIdx);
+                progressed = true;
+              } else if (mineHits[k] === validSolutions && stateArr[boardIdx] === 0) {
+                flagMine(boardIdx);
+                progressed = true;
+              }
+            }
+          }
+          if (progressed) break;
+        }
+
+        if (!progressed) break;
+      }
+
+      return revealedCount === SAFE_CELLS;
+    }
+
+    /* Deterministically generate 100% no-guessing board for any YYYY-MM-DD (through Jan 2028+)
+       NOTE: Completely pure & independent of theme/mode settings! */
+    function generateDailyBoard(dateStr) {
+      const baseRng = createSeededRng('MINES-DAILY-V2-' + dateStr);
+      const startR = 2 + Math.floor(baseRng() * 8); // rows 2..9
+      const startC = 2 + Math.floor(baseRng() * 5); // cols 2..6
+      const startIdx = startR * COLS + startC;
+
+      const excluded = new Set([startIdx, ...NEIGHBORS[startIdx]]);
+      const candidatePool = [];
+      for (let i = 0; i < TOTAL_CELLS; i++) {
+        if (!excluded.has(i)) candidatePool.push(i);
+      }
+
+      let attempt = 0;
+      while (attempt < 2500) {
+        attempt++;
+        const attemptRng = createSeededRng(`${dateStr}#${attempt}`);
+        const pool = candidatePool.slice();
+
+        for (let i = 0; i < TOTAL_MINES; i++) {
+          const pick = i + Math.floor(attemptRng() * (pool.length - i));
+          const tmp = pool[i];
+          pool[i] = pool[pick];
+          pool[pick] = tmp;
+        }
+
+        const mines = new Uint8Array(TOTAL_CELLS);
+        for (let i = 0; i < TOTAL_MINES; i++) {
+          mines[pool[i]] = 1;
+        }
+
+        const clues = new Uint8Array(TOTAL_CELLS);
+        for (let idx = 0; idx < TOTAL_CELLS; idx++) {
+          if (mines[idx]) continue;
+          const nbs = NEIGHBORS[idx];
+          let count = 0;
+          for (let j = 0; j < nbs.length; j++) {
+            if (mines[nbs[j]]) count++;
+          }
+          clues[idx] = count;
+        }
+
+        if (isBoardLogicallySolvable(mines, clues, startIdx)) {
+          return { dateStr, mines, clues, startIdx, attempt };
+        }
+      }
+
+      // Deterministic fallback
+      const fallbackMines = new Uint8Array(TOTAL_CELLS);
+      for (let i = 0; i < TOTAL_MINES; i++) fallbackMines[candidatePool[i]] = 1;
+      const fallbackClues = new Uint8Array(TOTAL_CELLS);
+      for (let idx = 0; idx < TOTAL_CELLS; idx++) {
+        if (fallbackMines[idx]) continue;
+        fallbackClues[idx] = NEIGHBORS[idx].reduce((acc, n) => acc + fallbackMines[n], 0);
+      }
+      return { dateStr, mines: fallbackMines, clues: fallbackClues, startIdx, attempt };
+    }
+
+    /* =========================================================================
+       DATE, PAST-ONLY ARCHIVE VALIDATION & STORAGE HELPERS
+       ========================================================================= */
+    function formatDateLocal(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getTodayDateStr() {
+      return formatDateLocal(new Date());
+    }
+
+    function parseDateParts(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return { y, m, d };
+    }
+
+    function getPuzzleNumber(dateStr) {
+      const { y, m, d } = parseDateParts(dateStr);
+      const targetUtc = Date.UTC(y, m - 1, d);
+      const diffDays = Math.floor((targetUtc - EPOCH_UTC) / 86400000);
+      return Math.max(1, diffDays + 1);
+    }
+
+    function getYesterdayDateStr(dateStr) {
+      const { y, m, d } = parseDateParts(dateStr);
+      const prev = new Date(y, m - 1, d - 1);
+      return formatDateLocal(prev);
+    }
+
+    /* Strict Past-Only Archive Check: launchDate <= dateStr < todayStr */
+    function isSelectablePastArchiveDate(dateStr, todayStr) {
+      return dateStr >= LAUNCH_DATE_STR && dateStr < todayStr;
+    }
+
+    function formatTimeMMSS(seconds) {
+      const clamped = Math.max(0, Math.min(5999, Math.floor(seconds)));
+      const mm = String(Math.floor(clamped / 60)).padStart(2, '0');
+      const ss = String(clamped % 60).padStart(2, '0');
+      return `${mm}:${ss}`;
+    }
+
+    /* =========================================================================
+       COMPACT BITPACKING & BASE64URL HELPERS (For Cookies & Portable Sync Codes)
+       Packs 108-cell masks into 14 bytes (19 Base64url chars) for <4KB cookies!
+       ========================================================================= */
+    function bytesToBase64Url(bytes) {
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) {
+        bin += String.fromCharCode(bytes[i]);
+      }
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function base64UrlToBytes(b64url) {
+      const padded = b64url.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((b64url.length + 3) % 4);
+      const bin = atob(padded);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        out[i] = bin.charCodeAt(i);
+      }
+      return out;
+    }
+
+    function utf8ToBase64Url(str) {
+      const bytes = new TextEncoder().encode(str);
+      return bytesToBase64Url(bytes);
+    }
+
+    function base64UrlToUtf8(b64url) {
+      const bytes = base64UrlToBytes(b64url);
+      return new TextDecoder().decode(bytes);
+    }
+
+    function indicesToBitpackB64(indices) {
+      const bytes = new Uint8Array(14); // 14 * 8 = 112 bits >= 108 cells
+      if (Array.isArray(indices)) {
+        for (let i = 0; i < indices.length; i++) {
+          const idx = indices[i];
+          if (idx >= 0 && idx < TOTAL_CELLS) {
+            bytes[idx >> 3] |= (1 << (idx & 7));
+          }
+        }
+      }
+      return bytesToBase64Url(bytes);
+    }
+
+    function bitpackB64ToIndices(b64) {
+      if (!b64 || typeof b64 !== 'string') return [];
+      try {
+        const bytes = base64UrlToBytes(b64);
+        const out = [];
+        for (let idx = 0; idx < TOTAL_CELLS; idx++) {
+          const byteIdx = idx >> 3;
+          if (byteIdx < bytes.length && (bytes[byteIdx] & (1 << (idx & 7)))) {
+            out.push(idx);
+          }
+        }
+        return out;
+      } catch (_) {
+        return [];
+      }
+    }
+
+    /* =========================================================================
+       UNIFIED MULTI-LAYER STORAGE MANAGER + GOOGLE SITES / IFRAME SUPPORT
+       Redundantly reads & writes across:
+       1. localStorage
+       2. IndexedDB ('MinesDailyDB')
+       3. Partitioned Cross-Site Cookies (SameSite=None; Secure; Partitioned)
+       4. window.name in-tab fallback
+       + Storage Access API unlock on first tap
+       ========================================================================= */
+    class StorageManager {
+      constructor() {
+        this.inIframe = false;
+        try {
+          this.inIframe = window.self !== window.top;
+        } catch (_) {
+          this.inIframe = true;
+        }
+
+        const host = (window.location && window.location.hostname) ? window.location.hostname.toLowerCase() : '';
+        this.isGoogleUserContentSandbox = this.inIframe && (
+          host.includes('googleusercontent.com') ||
+          host.includes('atari-embeds.googleusercontent.com')
+        );
+
+        this.localStorageOk = this.testLocalStorage();
+        this.cookiesOk = false;
+        this.idbReady = false;
+        this.db = null;
+        this.storageAccessGranted = false;
+        this.storageAccessAttempted = false;
+      }
+
+      testLocalStorage() {
+        try {
+          if (!window.localStorage) return false;
+          const k = '__md_probe__';
+          window.localStorage.setItem(k, '1');
+          const ok = window.localStorage.getItem(k) === '1';
+          window.localStorage.removeItem(k);
+          return ok;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      isEphemeralOrBlocked() {
+        return this.isGoogleUserContentSandbox || (!this.localStorageOk && !this.cookiesOk && !this.idbReady);
+      }
+
+      getStatusLabel() {
+        if (this.isGoogleUserContentSandbox) {
+          return 'SANDBOXED HTML (USE SYNC CODE)';
+        }
+        const layers = [];
+        if (this.localStorageOk) layers.push('LOCAL');
+        if (this.idbReady) layers.push('IDB');
+        if (this.cookiesOk) layers.push('COOKIE');
+        if (layers.length === 0) return 'EPHEMERAL (USE SYNC CODE)';
+        return layers.join(' + ') + ' SAVED';
+      }
+
+      /* Cookie R/W with HTTPS Partitioned Iframe Support + Lax Fallback */
+      writeCookie(name, valueStr) {
+        try {
+          const enc = encodeURIComponent(valueStr);
+          const maxAge = 31536000; // 365 days
+          const isHttps = window.location.protocol === 'https:';
+
+          if (this.inIframe && isHttps) {
+            document.cookie = `${name}=${enc}; path=/; max-age=${maxAge}; SameSite=None; Secure; Partitioned`;
+            if (this.readCookie(name) === valueStr) {
+              this.cookiesOk = true;
+              return true;
+            }
+            document.cookie = `${name}=${enc}; path=/; max-age=${maxAge}; SameSite=None; Secure`;
+            if (this.readCookie(name) === valueStr) {
+              this.cookiesOk = true;
+              return true;
+            }
+          }
+
+          document.cookie = `${name}=${enc}; path=/; max-age=${maxAge}; SameSite=Lax`;
+          if (this.readCookie(name) === valueStr) {
+            this.cookiesOk = true;
+            return true;
+          }
+        } catch (_) {}
+        return false;
+      }
+
+      readCookie(name) {
+        try {
+          const prefix = name + '=';
+          const parts = (document.cookie || '').split(';');
+          for (let i = 0; i < parts.length; i++) {
+            const c = parts[i].trim();
+            if (c.indexOf(prefix) === 0) {
+              return decodeURIComponent(c.substring(prefix.length));
+            }
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      /* URL Query / Hash Initial Preference Reader (?palette=purple&mode=light) */
+      readUrlInitialDefaults() {
+        const out = {};
+        try {
+          const searchStr = window.location.search || '';
+          const hashStr = (window.location.hash || '').replace(/^#\/?\??/, '?');
+          const params = new URLSearchParams(searchStr || hashStr);
+          const p = (params.get('palette') || params.get('theme') || '').toLowerCase();
+          const m = (params.get('mode') || '').toLowerCase();
+          if (PALETTE_META[p]) out.theme = p;
+          if (m === 'light' || m === 'dark') out.displayMode = m;
+        } catch (_) {}
+        return out;
+      }
+
+      /* Synchronous Startup Load (Prevents Theme Flash & Restores Board Immediately) */
+      loadSyncBundle(defaultSettings, defaultStats) {
+        let foundSavedSettings = null;
+        let foundStats = null;
+        let foundRuns = {};
+        let foundArchive = {};
+
+        // Layer A: localStorage (Unified Bundle + Legacy v2 Keys)
+        if (this.localStorageOk) {
+          try {
+            const rawUnified = window.localStorage.getItem(STORAGE_KEYS.UNIFIED);
+            if (rawUnified) {
+              const u = JSON.parse(rawUnified);
+              if (u && typeof u === 'object') {
+                if (u.settings) foundSavedSettings = u.settings;
+                if (u.lifetimeStats) foundStats = u.lifetimeStats;
+                if (u.savedRuns) foundRuns = Object.assign(foundRuns, u.savedRuns);
+                if (u.archiveMap) foundArchive = Object.assign(foundArchive, u.archiveMap);
+              }
+            }
+            const rawSet = window.localStorage.getItem(STORAGE_KEYS.SETTINGS);
+            if (!foundSavedSettings && rawSet) foundSavedSettings = JSON.parse(rawSet);
+
+            const rawSt = window.localStorage.getItem(STORAGE_KEYS.STATS);
+            if (!foundStats && rawSt) foundStats = JSON.parse(rawSt);
+
+            const rawRuns = window.localStorage.getItem(STORAGE_KEYS.RUNS);
+            if (rawRuns) foundRuns = Object.assign({}, JSON.parse(rawRuns), foundRuns);
+
+            const rawArch = window.localStorage.getItem(STORAGE_KEYS.ARCHIVE);
+            if (rawArch) foundArchive = Object.assign({}, JSON.parse(rawArch), foundArchive);
+          } catch (_) {}
+        }
+
+        // Layer B: Cookies (Compact Config, Lifetime Stats, History Map & Active Board)
+        try {
+          const cCfg = this.readCookie(COOKIE_KEYS.CFG);
+          if (cCfg) {
+            this.cookiesOk = true;
+            const parsed = JSON.parse(cCfg);
+            if (parsed && !foundSavedSettings) {
+              foundSavedSettings = {
+                theme: parsed.t || 'green',
+                displayMode: parsed.m || 'dark',
+                muted: Boolean(parsed.mu),
+                haptics: parsed.ha !== undefined ? Boolean(parsed.ha) : true,
+                scanlinesDark: parsed.sd !== undefined ? Boolean(parsed.sd) : true,
+                scanlinesLight: Boolean(parsed.sl)
+              };
+            }
+          }
+
+          const cSt = this.readCookie(COOKIE_KEYS.STATS);
+          if (cSt) {
+            this.cookiesOk = true;
+            const st = JSON.parse(cSt);
+            if (st && (!foundStats || (st.p || 0) > (foundStats.played || 0))) {
+              foundStats = {
+                played: st.p || 0,
+                wins: st.w || 0,
+                currentStreak: st.cs || 0,
+                maxStreak: st.ms || 0,
+                bestTimeSec: typeof st.bt === 'number' ? st.bt : null,
+                lastCompletedDaily: st.ld || null,
+                lastDailyWon: Boolean(st.lw)
+              };
+            }
+          }
+
+          const cHist = this.readCookie(COOKIE_KEYS.HIST);
+          if (cHist) {
+            this.cookiesOk = true;
+            const hObj = JSON.parse(cHist);
+            if (hObj && typeof hObj === 'object') {
+              Object.keys(hObj).forEach(dateStr => {
+                const item = hObj[dateStr];
+                if (Array.isArray(item)) {
+                  foundArchive[dateStr] = {
+                    status: item[0] === 'w' ? 'won' : (item[0] === 'l' ? 'lost' : 'playing'),
+                    timeSec: item[1] || 0,
+                    minesGot: item[2] || 0
+                  };
+                }
+              });
+            }
+          }
+
+          const cCur = this.readCookie(COOKIE_KEYS.CUR);
+          if (cCur) {
+            this.cookiesOk = true;
+            const curMap = JSON.parse(cCur);
+            if (curMap && typeof curMap === 'object') {
+              Object.keys(curMap).forEach(dKey => {
+                const c = curMap[dKey];
+                if (c && c.r) {
+                  const unpacked = {
+                    status: c.s || 'ready',
+                    elapsedSec: c.e || 0,
+                    timerStarted: Boolean(c.ts),
+                    explodedIdx: typeof c.x === 'number' ? c.x : -1,
+                    isNewBestWin: Boolean(c.nb),
+                    minesGot: c.mg || 0,
+                    revealed: bitpackB64ToIndices(c.r),
+                    flagged: bitpackB64ToIndices(c.f || '')
+                  };
+                  if (!foundRuns[dKey] || this.isRunMoreProgressed(unpacked, foundRuns[dKey])) {
+                    foundRuns[dKey] = unpacked;
+                  }
+                }
+              });
+            }
+          }
+        } catch (_) {}
+
+        // Layer C: window.name fallback (Survives F5 refresh in many same-tab frames)
+        try {
+          if (window.name && window.name.indexOf('MDV2:') === 0) {
+            const wn = JSON.parse(window.name.slice(5));
+            if (wn && typeof wn === 'object') {
+              if (!foundSavedSettings && wn.settings) foundSavedSettings = wn.settings;
+              if (wn.lifetimeStats && (!foundStats || (wn.lifetimeStats.played || 0) > (foundStats.played || 0))) {
+                foundStats = wn.lifetimeStats;
+              }
+              if (wn.archiveMap) foundArchive = Object.assign({}, wn.archiveMap, foundArchive);
+              if (wn.savedRuns) {
+                Object.keys(wn.savedRuns).forEach(k => {
+                  if (!foundRuns[k] || this.isRunMoreProgressed(wn.savedRuns[k], foundRuns[k])) {
+                    foundRuns[k] = wn.savedRuns[k];
+                  }
+                });
+              }
+            }
+          }
+        } catch (_) {}
+
+        // Apply URL query/hash defaults ONLY when no saved preference exists yet
+        const urlDefaults = this.readUrlInitialDefaults();
+        const finalSettings = Object.assign({}, defaultSettings, urlDefaults, foundSavedSettings || {});
+        if (foundSavedSettings && typeof foundSavedSettings.scanlines === 'boolean' && foundSavedSettings.scanlinesDark === undefined) {
+          finalSettings.scanlinesDark = foundSavedSettings.scanlines;
+        }
+
+        const finalStats = Object.assign({}, defaultStats, foundStats || {});
+
+        // Ensure archiveMap is populated from any finished runs
+        Object.keys(foundRuns).forEach(d => {
+          const r = foundRuns[d];
+          if (r && (r.status === 'won' || r.status === 'lost')) {
+            foundArchive[d] = {
+              status: r.status,
+              timeSec: r.elapsedSec || 0,
+              minesGot: typeof r.minesGot === 'number' ? r.minesGot : (r.status === 'won' ? TOTAL_MINES : 0)
+            };
+          }
+        });
+
+        return {
+          settings: finalSettings,
+          lifetimeStats: finalStats,
+          savedRuns: foundRuns,
+          archiveMap: foundArchive
+        };
+      }
+
+      isRunMoreProgressed(candidate, existing) {
+        if (!existing) return true;
+        if (!candidate) return false;
+        const rank = { ready: 0, playing: 1, won: 2, lost: 2 };
+        const rCand = rank[candidate.status] || 0;
+        const rEx = rank[existing.status] || 0;
+        if (rCand !== rEx) return rCand > rEx;
+        const revCand = Array.isArray(candidate.revealed) ? candidate.revealed.length : 0;
+        const revEx = Array.isArray(existing.revealed) ? existing.revealed.length : 0;
+        if (revCand !== revEx) return revCand > revEx;
+        return (candidate.elapsedSec || 0) >= (existing.elapsedSec || 0);
+      }
+
+      /* Save Immediately Across All Layers (localStorage + Cookies + IndexedDB + window.name) */
+      saveAll(appState) {
+        const archiveMap = Object.assign({}, appState.archiveMap || {});
+        Object.keys(appState.savedRuns || {}).forEach(d => {
+          const r = appState.savedRuns[d];
+          if (r && (r.status === 'won' || r.status === 'lost')) {
+            archiveMap[d] = {
+              status: r.status,
+              timeSec: r.elapsedSec || 0,
+              minesGot: typeof r.minesGot === 'number' ? r.minesGot : (r.status === 'won' ? TOTAL_MINES : 0)
+            };
+          }
+        });
+        appState.archiveMap = archiveMap;
+
+        const bundle = {
+          v: 2,
+          updatedAt: Date.now(),
+          settings: appState.settings,
+          lifetimeStats: appState.lifetimeStats,
+          savedRuns: appState.savedRuns,
+          archiveMap: archiveMap
+        };
+
+        // 1. localStorage
+        this.localStorageOk = this.testLocalStorage();
+        if (this.localStorageOk) {
+          try {
+            window.localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appState.settings));
+            window.localStorage.setItem(STORAGE_KEYS.STATS, JSON.stringify(appState.lifetimeStats));
+            window.localStorage.setItem(STORAGE_KEYS.RUNS, JSON.stringify(appState.savedRuns));
+            window.localStorage.setItem(STORAGE_KEYS.ARCHIVE, JSON.stringify(archiveMap));
+            window.localStorage.setItem(STORAGE_KEYS.UNIFIED, JSON.stringify(bundle));
+          } catch (_) {}
+        }
+
+        // 2. Cookies (Compact JSON + Bitpacked Active Boards)
+        try {
+          const s = appState.settings;
+          this.writeCookie(COOKIE_KEYS.CFG, JSON.stringify({
+            t: s.theme,
+            m: s.displayMode,
+            mu: s.muted ? 1 : 0,
+            ha: s.haptics ? 1 : 0,
+            sd: s.scanlinesDark ? 1 : 0,
+            sl: s.scanlinesLight ? 1 : 0
+          }));
+
+          const lt = appState.lifetimeStats;
+          this.writeCookie(COOKIE_KEYS.STATS, JSON.stringify({
+            p: lt.played || 0,
+            w: lt.wins || 0,
+            cs: lt.currentStreak || 0,
+            ms: lt.maxStreak || 0,
+            bt: lt.bestTimeSec,
+            ld: lt.lastCompletedDaily || null,
+            lw: lt.lastDailyWon ? 1 : 0
+          }));
+
+          // Keep most recent 65 completed dates in cookie so cookie stays well under 4KB
+          const sortedDates = Object.keys(archiveMap).sort().slice(-65);
+          const compactHist = {};
+          sortedDates.forEach(d => {
+            const entry = archiveMap[d];
+            compactHist[d] = [
+              entry.status === 'won' ? 'w' : 'l',
+              entry.timeSec || 0,
+              entry.minesGot || 0
+            ];
+          });
+          this.writeCookie(COOKIE_KEYS.HIST, JSON.stringify(compactHist));
+
+          // Save Today's board AND active archive board bitpacked into md_v2_cur cookie
+          const curBoards = {};
+          const keysToPack = new Set([appState.todayStr, appState.activeDateStr]);
+          keysToPack.forEach(dKey => {
+            if (!dKey) return;
+            const run = appState.savedRuns[dKey];
+            if (run && Array.isArray(run.revealed)) {
+              curBoards[dKey] = {
+                s: run.status,
+                e: run.elapsedSec || 0,
+                ts: run.timerStarted ? 1 : 0,
+                x: typeof run.explodedIdx === 'number' ? run.explodedIdx : -1,
+                nb: run.isNewBestWin ? 1 : 0,
+                mg: run.minesGot || 0,
+                r: indicesToBitpackB64(run.revealed),
+                f: indicesToBitpackB64(run.flagged || [])
+              };
+            }
+          });
+          this.writeCookie(COOKIE_KEYS.CUR, JSON.stringify(curBoards));
+        } catch (_) {}
+
+        // 3. IndexedDB ('MinesDailyDB')
+        this.saveToIndexedDB(bundle);
+
+        // 4. window.name fallback
+        try {
+          window.name = 'MDV2:' + JSON.stringify(bundle);
+        } catch (_) {}
+      }
+
+      /* Async IndexedDB ('MinesDailyDB') Open, Hydrate & Write */
+      openIndexedDB() {
+        return new Promise(resolve => {
+          if (!window.indexedDB) {
+            resolve(null);
+            return;
+          }
+          try {
+            const req = window.indexedDB.open('MinesDailyDB', 1);
+            req.onupgradeneeded = e => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains('kv')) {
+                db.createObjectStore('kv');
+              }
+            };
+            req.onsuccess = e => {
+              this.db = e.target.result;
+              this.idbReady = true;
+              resolve(this.db);
+            };
+            req.onerror = () => resolve(null);
+          } catch (_) {
+            resolve(null);
+          }
+        });
+      }
+
+      async loadFromIndexedDB() {
+        const db = this.db || await this.openIndexedDB();
+        if (!db) return null;
+        return new Promise(resolve => {
+          try {
+            const tx = db.transaction('kv', 'readonly');
+            const store = tx.objectStore('kv');
+            const getReq = store.get('bundle_v2');
+            getReq.onsuccess = () => resolve(getReq.result || null);
+            getReq.onerror = () => resolve(null);
+          } catch (_) {
+            resolve(null);
+          }
+        });
+      }
+
+      async saveToIndexedDB(bundle) {
+        const db = this.db || await this.openIndexedDB();
+        if (!db) return;
+        try {
+          const tx = db.transaction('kv', 'readwrite');
+          tx.objectStore('kv').put(bundle, 'bundle_v2');
+        } catch (_) {}
+      }
+
+      /* Merge Async Hydrated Data (IndexedDB or Unlocked Storage Access API) Into Live State */
+      mergeExternalBundleIntoState(extBundle, appState) {
+        if (!extBundle || typeof extBundle !== 'object') return false;
+        let changed = false;
+
+        // Settings: adopt if user hasn't manually changed settings in this session yet
+        if (extBundle.settings && !appState.userModifiedSettingsThisSession) {
+          const s = extBundle.settings;
+          if (PALETTE_META[s.theme] && s.theme !== appState.settings.theme) {
+            appState.settings.theme = s.theme;
+            changed = true;
+          }
+          if ((s.displayMode === 'light' || s.displayMode === 'dark') && s.displayMode !== appState.settings.displayMode) {
+            appState.settings.displayMode = s.displayMode;
+            changed = true;
+          }
+          ['muted', 'haptics', 'scanlinesDark', 'scanlinesLight'].forEach(k => {
+            if (typeof s[k] === 'boolean' && s[k] !== appState.settings[k]) {
+              appState.settings[k] = s[k];
+              changed = true;
+            }
+          });
+        }
+
+        // Lifetime Stats: take higher played/streak/faster bestTime
+        if (extBundle.lifetimeStats) {
+          const extLt = extBundle.lifetimeStats;
+          const curLt = appState.lifetimeStats;
+          if ((extLt.played || 0) > (curLt.played || 0)) {
+            Object.assign(curLt, extLt);
+            changed = true;
+          } else {
+            if ((extLt.maxStreak || 0) > (curLt.maxStreak || 0)) {
+              curLt.maxStreak = extLt.maxStreak;
+              changed = true;
+            }
+            if (typeof extLt.bestTimeSec === 'number' && (curLt.bestTimeSec === null || extLt.bestTimeSec < curLt.bestTimeSec)) {
+              curLt.bestTimeSec = extLt.bestTimeSec;
+              changed = true;
+            }
+          }
+        }
+
+        // Archive Map
+        if (extBundle.archiveMap && typeof extBundle.archiveMap === 'object') {
+          Object.keys(extBundle.archiveMap).forEach(d => {
+            if (!appState.archiveMap[d]) {
+              appState.archiveMap[d] = extBundle.archiveMap[d];
+              changed = true;
+            }
+          });
+        }
+
+        // Saved Runs
+        if (extBundle.savedRuns && typeof extBundle.savedRuns === 'object') {
+          Object.keys(extBundle.savedRuns).forEach(d => {
+            const incoming = extBundle.savedRuns[d];
+            if (this.isRunMoreProgressed(incoming, appState.savedRuns[d])) {
+              appState.savedRuns[d] = incoming;
+              changed = true;
+            }
+          });
+        }
+
+        return changed;
+      }
+
+      /* Storage Access API for Cross-Origin Iframes (Triggered on First User Gesture) */
+      async tryUnlockStorageAccessOnGesture(onRehydrateCallback) {
+        if (!this.inIframe || this.storageAccessAttempted) return;
+        this.storageAccessAttempted = true;
+
+        if (typeof document.hasStorageAccess !== 'function' || typeof document.requestStorageAccess !== 'function') {
+          return;
+        }
+
+        try {
+          let unlockedHandle = null;
+          try {
+            unlockedHandle = await document.requestStorageAccess({ localStorage: true, indexedDB: true });
+          } catch (_) {
+            await document.requestStorageAccess();
+          }
+          this.storageAccessGranted = true;
+          this.localStorageOk = this.testLocalStorage();
+
+          // Read unpartitioned localStorage if newly unlocked
+          let unlockedBundle = null;
+          if (unlockedHandle && unlockedHandle.localStorage) {
+            const raw = unlockedHandle.localStorage.getItem(STORAGE_KEYS.UNIFIED);
+            if (raw) unlockedBundle = JSON.parse(raw);
+          } else if (this.localStorageOk) {
+            const raw = window.localStorage.getItem(STORAGE_KEYS.UNIFIED);
+            if (raw) unlockedBundle = JSON.parse(raw);
+          }
+
+          const idbBundle = await this.loadFromIndexedDB();
+          if (onRehydrateCallback) {
+            onRehydrateCallback(unlockedBundle || idbBundle);
+          }
+        } catch (_) {
+          // Gracefully continue using Partitioned Cookies / IndexedDB / Sync Code
+        }
+      }
+
+      /* Portable Base64url Save Code Encoder & Decoder ('MD2-...') */
+      exportPortableSaveCode(appState) {
+        const compactRuns = {};
+        const runKeys = Object.keys(appState.savedRuns || {}).sort().slice(-30);
+        runKeys.forEach(d => {
+          const r = appState.savedRuns[d];
+          if (r && Array.isArray(r.revealed)) {
+            compactRuns[d] = {
+              s: r.status,
+              e: r.elapsedSec || 0,
+              ts: r.timerStarted ? 1 : 0,
+              x: typeof r.explodedIdx === 'number' ? r.explodedIdx : -1,
+              nb: r.isNewBestWin ? 1 : 0,
+              mg: r.minesGot || 0,
+              r: indicesToBitpackB64(r.revealed),
+              f: indicesToBitpackB64(r.flagged || [])
+            };
+          }
+        });
+
+        const compactArch = {};
+        Object.keys(appState.archiveMap || {}).forEach(d => {
+          const a = appState.archiveMap[d];
+          if (a) {
+            compactArch[d] = [a.status === 'won' ? 'w' : 'l', a.timeSec || 0, a.minesGot || 0];
+          }
+        });
+
+        const payload = {
+          v: 2,
+          cfg: appState.settings,
+          st: appState.lifetimeStats,
+          ar: compactArch,
+          rn: compactRuns
+        };
+
+        return 'MD2-' + utf8ToBase64Url(JSON.stringify(payload));
+      }
+
+      importPortableSaveCode(rawCodeStr) {
+        if (!rawCodeStr || typeof rawCodeStr !== 'string') {
+          throw new Error('EMPTY CODE');
+        }
+        let trimmed = rawCodeStr.trim();
+        if (trimmed.indexOf('MD2-') === 0) {
+          trimmed = trimmed.slice(4);
+        }
+        const jsonStr = base64UrlToUtf8(trimmed);
+        const parsed = JSON.parse(jsonStr);
+        if (!parsed || typeof parsed !== 'object' || (!parsed.cfg && !parsed.st)) {
+          throw new Error('INVALID FORMAT');
+        }
+
+        const restoredArchive = {};
+        if (parsed.ar && typeof parsed.ar === 'object') {
+          Object.keys(parsed.ar).forEach(d => {
+            const item = parsed.ar[d];
+            if (Array.isArray(item)) {
+              restoredArchive[d] = {
+                status: item[0] === 'w' ? 'won' : 'lost',
+                timeSec: Number(item[1]) || 0,
+                minesGot: Number(item[2]) || 0
+              };
+            }
+          });
+        }
+
+        const restoredRuns = {};
+        if (parsed.rn && typeof parsed.rn === 'object') {
+          Object.keys(parsed.rn).forEach(d => {
+            const c = parsed.rn[d];
+            if (c && typeof c === 'object') {
+              restoredRuns[d] = {
+                status: c.s || 'ready',
+                elapsedSec: Number(c.e) || 0,
+                timerStarted: Boolean(c.ts),
+                explodedIdx: typeof c.x === 'number' ? c.x : -1,
+                isNewBestWin: Boolean(c.nb),
+                minesGot: Number(c.mg) || 0,
+                revealed: bitpackB64ToIndices(c.r || ''),
+                flagged: bitpackB64ToIndices(c.f || '')
+              };
+            }
+          });
+        }
+
+        return {
+          settings: parsed.cfg || null,
+          lifetimeStats: parsed.st || null,
+          archiveMap: restoredArchive,
+          savedRuns: restoredRuns
+        };
+      }
+    }
+
+    const storageManager = new StorageManager();
+
+    /* =========================================================================
+       GAME STATE & PERSISTED SETTINGS (Hydrated Synchronously via StorageManager)
+       ========================================================================= */
+    const defaultSettings = {
+      theme: 'green',      // 'green' | 'blue' | 'purple' | 'red' | 'amber'
+      displayMode: 'dark', // 'dark' | 'light'
+      muted: false,
+      haptics: true,
+      scanlinesDark: true,
+      scanlinesLight: false
+    };
+
+    const defaultLifetimeStats = {
+      played: 0,
+      wins: 0,
+      currentStreak: 0,
+      maxStreak: 0,
+      bestTimeSec: null,
+      lastCompletedDaily: null,
+      lastDailyWon: false
+    };
+
+    const initialHydrated = storageManager.loadSyncBundle(defaultSettings, defaultLifetimeStats);
+
+    const state = {
+      todayStr: getTodayDateStr(),
+      activeDateStr: getTodayDateStr(),
+      mode: 'dig', // 'dig' | 'flag'
+      board: null,
+      revealed: new Uint8Array(TOTAL_CELLS),
+      flagged: new Uint8Array(TOTAL_CELLS),
+      status: 'ready', // 'ready' | 'playing' | 'won' | 'lost'
+      explodedIdx: -1,
+      elapsedSec: 0,
+      timerStarted: false,
+      timerInterval: null,
+      isNewBestWin: false,
+      userModifiedSettingsThisSession: false,
+      calViewYear: 2026,
+      calViewMonth: 11,
+      shareCopyFeedbackTimer: null,
+      syncFeedbackTimer: null,
+      settings: initialHydrated.settings,
+      lifetimeStats: initialHydrated.lifetimeStats,
+      savedRuns: initialHydrated.savedRuns,
+      archiveMap: initialHydrated.archiveMap
+    };
+
+    /* DOM Element Cache */
+    const els = {
+      crtLayer: document.getElementById('crt-layer'),
+      puzzleTitle: document.getElementById('puzzle-title'),
+      liveDailyPill: document.getElementById('live-daily-pill'),
+      puzzleDateLabel: document.getElementById('puzzle-date-label'),
+      archiveHudBanner: document.getElementById('archive-hud-banner'),
+      archiveBannerDate: document.getElementById('archive-banner-date'),
+      btnHudReturnToday: document.getElementById('btn-hud-return-today'),
+      btnSound: document.getElementById('btn-sound'),
+      btnSettings: document.getElementById('btn-settings'),
+      btnCalendar: document.getElementById('btn-calendar'),
+      btnStats: document.getElementById('btn-stats'),
+      btnHelp: document.getElementById('btn-help'),
+      hudMineIcon: document.getElementById('hud-mine-icon'),
+      hudMinesLeft: document.getElementById('hud-mines-left'),
+      btnAvatar: document.getElementById('btn-avatar'),
+      hudTimer: document.getElementById('hud-timer'),
+      boardViewport: document.getElementById('board-viewport'),
+      boardGrid: document.getElementById('board-grid'),
+      btnModeDig: document.getElementById('btn-mode-dig'),
+      btnModeFlag: document.getElementById('btn-mode-flag'),
+      iconDigWrap: document.getElementById('icon-dig-wrap'),
+      iconFlagWrap: document.getElementById('icon-flag-wrap'),
+      statusHint: document.getElementById('status-hint'),
+      btnOpenReportBar: document.getElementById('btn-open-report-bar'),
+
+      // Stats & Zero-Spoiler Share Modal
+      modalStats: document.getElementById('modal-stats'),
+      statsSandboxWarning: document.getElementById('stats-sandbox-warning'),
+      statsModalTitle: document.getElementById('stats-modal-title'),
+      outcomeBanner: document.getElementById('outcome-banner'),
+      runMetricsGrid: document.getElementById('run-metrics-grid'),
+      minesGotCard: document.getElementById('mines-got-card'),
+      winTimeCard: document.getElementById('win-time-card'),
+      statRunMines: document.getElementById('stat-run-mines'),
+      statRunMinesSub: document.getElementById('stat-run-mines-sub'),
+      statRunTime: document.getElementById('stat-run-time'),
+      statRunStatusSub: document.getElementById('stat-run-status-sub'),
+      newBestBadge: document.getElementById('new-best-badge'),
+      shareSection: document.getElementById('share-section'),
+      sharePreviewBox: document.getElementById('share-preview-box'),
+      btnShare: document.getElementById('btn-share'),
+      btnShareLabel: document.getElementById('btn-share-label'),
+      bestTimeLabel: document.getElementById('best-time-label'),
+      ltPlayed: document.getElementById('lt-played'),
+      ltWinPct: document.getElementById('lt-winpct'),
+      ltStreak: document.getElementById('lt-streak'),
+      ltMaxStreak: document.getElementById('lt-maxstreak'),
+      nextDailyCountdown: document.getElementById('next-daily-countdown'),
+      btnStatsArchive: document.getElementById('btn-stats-archive'),
+
+      // Past-Only Archive Calendar Modal
+      modalCalendar: document.getElementById('modal-calendar'),
+      calReturnTodayWrap: document.getElementById('cal-return-today-wrap'),
+      btnCalReturnToday: document.getElementById('btn-cal-return-today'),
+      calPrevMonth: document.getElementById('cal-prev-month'),
+      calNextMonth: document.getElementById('cal-next-month'),
+      calMonthYearLabel: document.getElementById('cal-month-year-label'),
+      calDaysGrid: document.getElementById('cal-days-grid'),
+
+      // Settings Modal
+      modalSettings: document.getElementById('modal-settings'),
+      settingsSandboxWarning: document.getElementById('settings-sandbox-warning'),
+      storageStatusBadge: document.getElementById('storage-status-badge'),
+      btnModeDark: document.getElementById('btn-mode-dark'),
+      btnModeLight: document.getElementById('btn-mode-light'),
+      activePaletteLabel: document.getElementById('active-palette-label'),
+      btnSettingSfx: document.getElementById('btn-setting-sfx'),
+      btnSettingHaptics: document.getElementById('btn-setting-haptics'),
+      btnSettingScanlines: document.getElementById('btn-setting-scanlines'),
+      btnCopySaveCode: document.getElementById('btn-copy-save-code'),
+      inputRestoreCode: document.getElementById('input-restore-code'),
+      btnRestoreSaveCode: document.getElementById('btn-restore-save-code'),
+      syncCodeFeedback: document.getElementById('sync-code-feedback'),
+
+      // Help Modal
+      modalHelp: document.getElementById('modal-help'),
+      btnHelpOpenSettings: document.getElementById('btn-help-open-settings')
+    };
+
+    const cellEls = [];
+
+    /* =========================================================================
+       RESPONSIVE PIXEL GRID SIZING (Zero Overflow on Any Viewport)
+       ========================================================================= */
+    function computeResponsiveCellSize() {
+      const vpRect = els.boardViewport.getBoundingClientRect();
+      const availW = Math.max(230, vpRect.width - 8);
+      const availH = Math.max(240, vpRect.height - 8);
+
+      const maxCellW = Math.floor(availW / COLS);
+      const maxCellH = Math.floor(availH / ROWS);
+      const cellPx = Math.max(21, Math.min(44, maxCellW, maxCellH));
+
+      document.documentElement.style.setProperty('--cell-size', `${cellPx}px`);
+    }
+
+    /* =========================================================================
+       TIMER ENGINE
+       ========================================================================= */
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    function ensureTimerRunning() {
+      if (state.status === 'won' || state.status === 'lost') return;
+      if (!state.timerStarted) {
+        state.timerStarted = true;
+        state.status = 'playing';
+      }
+      if (!state.timerInterval) {
+        state.timerInterval = setInterval(() => {
+          if (state.status === 'playing') {
+            state.elapsedSec = Math.min(5999, state.elapsedSec + 1);
+            els.hudTimer.textContent = formatTimeMMSS(state.elapsedSec);
+            persistCurrentRun();
+          }
+        }, 1000);
+      }
+    }
+
+    /* =========================================================================
+       PERSISTENCE OF DAILY & ARCHIVE RUNS
+       ========================================================================= */
+    function maskToIndices(arr) {
+      const out = [];
+      for (let i = 0; i < arr.length; i++) {
+        if (arr[i]) out.push(i);
+      }
+      return out;
+    }
+
+    function persistCurrentRun() {
+      if (!state.board) return;
+      const minesGot = state.status === 'won' ? TOTAL_MINES : countCorrectFlags();
+      state.savedRuns[state.activeDateStr] = {
+        status: state.status,
+        elapsedSec: state.elapsedSec,
+        timerStarted: state.timerStarted,
+        explodedIdx: state.explodedIdx,
+        isNewBestWin: state.isNewBestWin,
+        minesGot,
+        revealed: maskToIndices(state.revealed),
+        flagged: maskToIndices(state.flagged)
+      };
+
+      if (state.status === 'won' || state.status === 'lost') {
+        state.archiveMap[state.activeDateStr] = {
+          status: state.status,
+          timeSec: state.elapsedSec,
+          minesGot
+        };
+      }
+
+      storageManager.saveAll(state);
+      updateSandboxAndStorageUI();
+    }
+
+    /* =========================================================================
+       BOARD INITIALIZATION & PRE-REVEALED OPENING CASCADE
+       ========================================================================= */
+    function floodRevealFrom(startIdx) {
+      let newlyRevealed = 0;
+      if (state.revealed[startIdx] || state.flagged[startIdx]) return 0;
+
+      const queue = [startIdx];
+      state.revealed[startIdx] = 1;
+      newlyRevealed++;
+
+      let head = 0;
+      while (head < queue.length) {
+        const cur = queue[head++];
+        if (state.board.clues[cur] === 0) {
+          const nbs = NEIGHBORS[cur];
+          for (let i = 0; i < nbs.length; i++) {
+            const nb = nbs[i];
+            if (!state.revealed[nb] && !state.flagged[nb] && !state.board.mines[nb]) {
+              state.revealed[nb] = 1;
+              newlyRevealed++;
+              queue.push(nb);
+            }
+          }
+        }
+      }
+      return newlyRevealed;
+    }
+
+    function loadPuzzleForDate(requestedDateStr) {
+      stopTimer();
+      state.todayStr = getTodayDateStr();
+
+      // Guardrail: Never allow loading any future date (> today) or pre-launch date
+      let safeDateStr = requestedDateStr;
+      if (safeDateStr > state.todayStr) {
+        safeDateStr = state.todayStr;
+      } else if (safeDateStr < LAUNCH_DATE_STR) {
+        safeDateStr = LAUNCH_DATE_STR;
+      }
+
+      state.activeDateStr = safeDateStr;
+      state.board = generateDailyBoard(safeDateStr);
+      state.revealed.fill(0);
+      state.flagged.fill(0);
+      state.explodedIdx = -1;
+      state.elapsedSec = 0;
+      state.timerStarted = false;
+      state.isNewBestWin = false;
+      state.status = 'ready';
+
+      const saved = state.savedRuns[safeDateStr];
+      if (saved && Array.isArray(saved.revealed) && saved.revealed.length > 0) {
+        saved.revealed.forEach(idx => {
+          if (idx >= 0 && idx < TOTAL_CELLS) state.revealed[idx] = 1;
+        });
+        (saved.flagged || []).forEach(idx => {
+          if (idx >= 0 && idx < TOTAL_CELLS) state.flagged[idx] = 1;
+        });
+        state.status = saved.status || 'ready';
+        state.elapsedSec = saved.elapsedSec || 0;
+        state.timerStarted = Boolean(saved.timerStarted);
+        state.explodedIdx = typeof saved.explodedIdx === 'number' ? saved.explodedIdx : -1;
+        state.isNewBestWin = Boolean(saved.isNewBestWin);
+
+        if (state.status === 'playing' && state.timerStarted) {
+          ensureTimerRunning();
+        }
+      } else {
+        // Pre-reveal verified 0-clue safe opening pocket
+        floodRevealFrom(state.board.startIdx);
+      }
+
+      updateHeaderAndHUD();
+      renderFullBoard();
+      requestAnimationFrame(computeResponsiveCellSize);
+    }
+
+    /* =========================================================================
+       RENDERING CELLS, HUD & ARCHIVE BANNER
+       ========================================================================= */
+    function buildGridDOMOnce() {
+      els.boardGrid.innerHTML = '';
+      cellEls.length = 0;
+      const frag = document.createDocumentFragment();
+
+      for (let idx = 0; idx < TOTAL_CELLS; idx++) {
+        const cell = document.createElement('div');
+        cell.className = 'ms-cell ms-unrevealed';
+        cell.dataset.idx = String(idx);
+        cell.setAttribute('role', 'gridcell');
+        frag.appendChild(cell);
+        cellEls.push(cell);
+      }
+      els.boardGrid.appendChild(frag);
+    }
+
+    function renderCell(idx) {
+      const el = cellEls[idx];
+      if (!el || !state.board) return;
+
+      const isRevealed = state.revealed[idx] === 1;
+      const isFlagged = state.flagged[idx] === 1;
+      const isMine = state.board.mines[idx] === 1;
+      const clue = state.board.clues[idx];
+      const gameEnded = state.status === 'won' || state.status === 'lost';
+
+      el.className = 'ms-cell';
+      el.innerHTML = '';
+
+      if (state.status === 'lost') {
+        if (idx === state.explodedIdx) {
+          el.classList.add('ms-revealed', 'ms-exploded');
+          el.innerHTML = PIXEL_SPRITES.mineInverted();
+          return;
+        }
+        if (isFlagged && !isMine) {
+          el.classList.add('ms-revealed');
+          el.innerHTML = PIXEL_SPRITES.wrongFlag();
+          return;
+        }
+        if (isMine && !isFlagged) {
+          el.classList.add('ms-revealed');
+          el.innerHTML = PIXEL_SPRITES.mine();
+          return;
+        }
+      }
+
+      if (!isRevealed) {
+        el.classList.add('ms-unrevealed');
+        if (isFlagged) {
+          el.innerHTML = PIXEL_SPRITES.flag();
+        }
+        return;
+      }
+
+      el.classList.add('ms-revealed');
+      if (idx === state.board.startIdx && clue === 0 && !gameEnded) {
+        el.classList.add('ms-start-origin');
+      }
+
+      if (clue > 0) {
+        el.classList.add('has-number');
+        if (clue <= 3) {
+          el.classList.add(`num-${clue}`);
+          el.textContent = String(clue);
+        } else if (clue === 4) {
+          const span = document.createElement('span');
+          span.className = 'num-4';
+          span.textContent = '4';
+          el.appendChild(span);
+        } else {
+          const badge = document.createElement('span');
+          badge.className = 'num-high-badge';
+          badge.textContent = String(clue);
+          el.appendChild(badge);
+        }
+      }
+    }
+
+    function renderFullBoard() {
+      for (let idx = 0; idx < TOTAL_CELLS; idx++) {
+        renderCell(idx);
+      }
+    }
+
+    function countPlacedFlags() {
+      let count = 0;
+      for (let i = 0; i < TOTAL_CELLS; i++) {
+        if (state.flagged[i]) count++;
+      }
+      return count;
+    }
+
+    function countCorrectFlags() {
+      let correct = 0;
+      for (let i = 0; i < TOTAL_CELLS; i++) {
+        if (state.flagged[i] && state.board.mines[i]) correct++;
+      }
+      return correct;
+    }
+
+    function countWrongFlags() {
+      let wrong = 0;
+      for (let i = 0; i < TOTAL_CELLS; i++) {
+        if (state.flagged[i] && !state.board.mines[i]) wrong++;
+      }
+      return wrong;
+    }
+
+    function countRevealedSafe() {
+      let safe = 0;
+      for (let i = 0; i < TOTAL_CELLS; i++) {
+        if (state.revealed[i] && !state.board.mines[i]) safe++;
+      }
+      return safe;
+    }
+
+    function formatMineCounter(rem) {
+      if (rem < 0) {
+        return '-' + String(Math.abs(rem)).padStart(2, '0');
+      }
+      return String(rem).padStart(3, '0');
+    }
+
+    function setAvatarFace(faceKey) {
+      if (faceKey === 'tense') els.btnAvatar.innerHTML = PIXEL_SPRITES.faceTense();
+      else if (faceKey === 'win') els.btnAvatar.innerHTML = PIXEL_SPRITES.faceWin();
+      else if (faceKey === 'lose') els.btnAvatar.innerHTML = PIXEL_SPRITES.faceLose();
+      else els.btnAvatar.innerHTML = PIXEL_SPRITES.faceIdle();
+    }
+
+    function refreshAvatarFromStatus() {
+      if (state.status === 'won') setAvatarFace('win');
+      else if (state.status === 'lost') setAvatarFace('lose');
+      else setAvatarFace('idle');
+    }
+
+    function updateHeaderAndHUD() {
+      const pNum = getPuzzleNumber(state.activeDateStr);
+      const numLabel = `#${pNum}`;
+      els.puzzleTitle.textContent = `MINES // ${numLabel}`;
+      els.puzzleDateLabel.textContent = state.activeDateStr;
+
+      const isToday = state.activeDateStr === state.todayStr;
+      els.liveDailyPill.classList.toggle('hidden', !isToday);
+
+      // Show prominent HUD Archive Bar with [ ↩ RETURN TO TODAY ] whenever viewing a past puzzle
+      if (!isToday) {
+        els.archiveHudBanner.classList.remove('hidden');
+        els.archiveHudBanner.classList.add('flex');
+        els.archiveBannerDate.textContent = `${state.activeDateStr} (${numLabel})`;
+      } else {
+        els.archiveHudBanner.classList.add('hidden');
+        els.archiveHudBanner.classList.remove('flex');
+      }
+
+      const remaining = TOTAL_MINES - countPlacedFlags();
+      els.hudMinesLeft.textContent = formatMineCounter(remaining);
+      els.hudTimer.textContent = formatTimeMMSS(state.elapsedSec);
+      refreshAvatarFromStatus();
+
+      const finished = state.status === 'won' || state.status === 'lost';
+      els.btnOpenReportBar.classList.toggle('hidden', !finished);
+
+      if (state.status === 'won') {
+        els.statusHint.textContent = 'MISSION CLEARED // YOU WON';
+      } else if (state.status === 'lost') {
+        els.statusHint.textContent = 'MINE DETONATED // YOU LOST';
+      } else if (state.mode === 'flag') {
+        els.statusHint.textContent = 'FLAG MODE • TAP TILE TO PLANT FLAG';
+      } else {
+        els.statusHint.textContent = 'HOLD TILE TO FLAG • TAP CLUE TO CHORD';
+      }
+    }
+
+    /* =========================================================================
+       PLAYER ACTIONS: DIG, FLAG, CHORD & END-OF-GAME LOGIC
+       ========================================================================= */
+    function vibrateShort(ms = 18) {
+      if (!state.settings.haptics) return;
+      if (navigator.vibrate) {
+        try { navigator.vibrate(ms); } catch (_) {}
+      }
+    }
+
+    function toggleFlagAt(idx) {
+      if (state.status === 'won' || state.status === 'lost') return;
+      if (state.revealed[idx]) return;
+
+      ensureTimerRunning();
+
+      if (state.flagged[idx]) {
+        state.flagged[idx] = 0;
+        sfx.flagRemove();
+      } else {
+        state.flagged[idx] = 1;
+        sfx.flagPlace();
+      }
+
+      renderCell(idx);
+      updateHeaderAndHUD();
+      persistCurrentRun();
+    }
+
+    function digCellAt(idx) {
+      if (state.status === 'won' || state.status === 'lost') return;
+      if (state.flagged[idx] || state.revealed[idx]) return;
+
+      ensureTimerRunning();
+
+      if (state.board.mines[idx]) {
+        triggerLoss(idx);
+        return;
+      }
+
+      const revealedNow = floodRevealFrom(idx);
+      if (revealedNow > 1) {
+        sfx.cascade(revealedNow);
+      } else if (revealedNow === 1) {
+        sfx.revealSingle();
+      }
+
+      renderFullBoard();
+      checkWinCondition();
+      updateHeaderAndHUD();
+      persistCurrentRun();
+    }
+
+    function chordAtRevealedNumber(idx) {
+      if (state.status === 'won' || state.status === 'lost') return;
+      if (!state.revealed[idx]) return;
+      const clue = state.board.clues[idx];
+      if (clue === 0) return;
+
+      const nbs = NEIGHBORS[idx];
+      let adjFlags = 0;
+      const hiddenUnflagged = [];
+
+      for (let i = 0; i < nbs.length; i++) {
+        const nb = nbs[i];
+        if (state.flagged[nb]) adjFlags++;
+        else if (!state.revealed[nb]) hiddenUnflagged.push(nb);
+      }
+
+      if (hiddenUnflagged.length === 0) return;
+
+      if (adjFlags !== clue) {
+        sfx.chordBlocked();
+        hiddenUnflagged.forEach(nb => {
+          cellEls[nb].classList.add('chord-flash');
+          setTimeout(() => cellEls[nb].classList.remove('chord-flash'), 150);
+        });
+        return;
+      }
+
+      ensureTimerRunning();
+
+      let hitMineIdx = -1;
+      let totalCascaded = 0;
+
+      for (let i = 0; i < hiddenUnflagged.length; i++) {
+        const target = hiddenUnflagged[i];
+        if (state.board.mines[target]) {
+          if (hitMineIdx === -1) hitMineIdx = target;
+        } else if (!state.revealed[target]) {
+          totalCascaded += floodRevealFrom(target);
+        }
+      }
+
+      if (hitMineIdx !== -1) {
+        triggerLoss(hitMineIdx);
+        return;
+      }
+
+      if (totalCascaded > 2) sfx.cascade(totalCascaded);
+      else sfx.chord();
+
+      renderFullBoard();
+      checkWinCondition();
+      updateHeaderAndHUD();
+      persistCurrentRun();
+    }
+
+    function checkWinCondition() {
+      if (countRevealedSafe() < SAFE_CELLS) return;
+
+      stopTimer();
+      state.status = 'won';
+
+      // Auto-flag any remaining unflagged mines upon clearing all safe cells
+      for (let i = 0; i < TOTAL_CELLS; i++) {
+        if (state.board.mines[i]) state.flagged[i] = 1;
+      }
+
+      recordDailyCompletionIfToday(true);
+      sfx.victory();
+      vibrateShort(35);
+
+      renderFullBoard();
+      updateHeaderAndHUD();
+      persistCurrentRun();
+
+      setTimeout(() => {
+        openStatsModal();
+      }, 750);
+    }
+
+    function triggerLoss(mineIdx) {
+      stopTimer();
+      state.status = 'lost';
+      state.explodedIdx = mineIdx;
+      state.revealed[mineIdx] = 1;
+
+      recordDailyCompletionIfToday(false);
+      sfx.explode();
+      vibrateShort(60);
+
+      els.boardGrid.classList.remove('shake-board');
+      void els.boardGrid.offsetWidth;
+      els.boardGrid.classList.add('shake-board');
+
+      renderFullBoard();
+      updateHeaderAndHUD();
+      persistCurrentRun();
+
+      setTimeout(() => {
+        openStatsModal();
+      }, 750);
+    }
+
+    function recordDailyCompletionIfToday(didWin) {
+      if (state.activeDateStr !== state.todayStr) return;
+      const lt = state.lifetimeStats;
+      if (lt.lastCompletedDaily === state.todayStr) return;
+
+      lt.played += 1;
+      if (didWin) {
+        lt.wins += 1;
+        const yesterday = getYesterdayDateStr(state.todayStr);
+        if (lt.lastCompletedDaily === yesterday && lt.lastDailyWon) {
+          lt.currentStreak += 1;
+        } else {
+          lt.currentStreak = 1;
+        }
+        if (lt.currentStreak > lt.maxStreak) {
+          lt.maxStreak = lt.currentStreak;
+        }
+        if (lt.bestTimeSec === null || state.elapsedSec < lt.bestTimeSec) {
+          lt.bestTimeSec = state.elapsedSec;
+          state.isNewBestWin = true;
+        }
+      } else {
+        lt.currentStreak = 0;
+      }
+
+      lt.lastCompletedDaily = state.todayStr;
+      lt.lastDailyWon = didWin;
+      storageManager.saveAll(state);
+    }
+
+    /* =========================================================================
+       POINTER / TOUCH / LONG-PRESS (~220ms) / RIGHT-CLICK INTERACTION ENGINE
+       ========================================================================= */
+    let activePointer = {
+      idx: -1,
+      pointerId: null,
+      longPressTimer: null,
+      longPressTriggered: false,
+      startX: 0,
+      startY: 0
+    };
+
+    function clearLongPressTimer() {
+      if (activePointer.longPressTimer) {
+        clearTimeout(activePointer.longPressTimer);
+        activePointer.longPressTimer = null;
+      }
+      if (activePointer.idx !== -1 && cellEls[activePointer.idx]) {
+        cellEls[activePointer.idx].classList.remove('hold-arming');
+      }
+    }
+
+    function setupGridInteractions() {
+      els.boardGrid.addEventListener('contextmenu', e => {
+        e.preventDefault();
+      });
+
+      els.boardGrid.addEventListener('pointerdown', e => {
+        sfx.unlock();
+        const cellEl = e.target.closest('.ms-cell');
+        if (!cellEl) return;
+        const idx = Number(cellEl.dataset.idx);
+
+        // Right-click toggles flag on desktop
+        if (e.button === 2) {
+          e.preventDefault();
+          toggleFlagAt(idx);
+          return;
+        }
+        if (e.button !== 0) return;
+
+        if (state.status !== 'won' && state.status !== 'lost') {
+          setAvatarFace('tense');
+        }
+
+        clearLongPressTimer();
+        activePointer.idx = idx;
+        activePointer.pointerId = e.pointerId;
+        activePointer.longPressTriggered = false;
+        activePointer.startX = e.clientX;
+        activePointer.startY = e.clientY;
+
+        if (state.mode === 'dig' && !state.revealed[idx] && state.status !== 'won' && state.status !== 'lost') {
+          cellEl.classList.add('hold-arming');
+          activePointer.longPressTimer = setTimeout(() => {
+            cellEl.classList.remove('hold-arming');
+            activePointer.longPressTriggered = true;
+            vibrateShort(22);
+            toggleFlagAt(idx);
+            refreshAvatarFromStatus();
+          }, 220);
+        }
+      });
+
+      els.boardGrid.addEventListener('pointermove', e => {
+        if (activePointer.pointerId !== e.pointerId) return;
+        const dx = Math.abs(e.clientX - activePointer.startX);
+        const dy = Math.abs(e.clientY - activePointer.startY);
+        if (dx > 12 || dy > 12) {
+          clearLongPressTimer();
+          activePointer.idx = -1;
+          refreshAvatarFromStatus();
+        }
+      });
+
+      els.boardGrid.addEventListener('pointerup', e => {
+        if (activePointer.pointerId !== e.pointerId) return;
+        clearLongPressTimer();
+        refreshAvatarFromStatus();
+
+        // Prevent accidental dig on release after long-press flag
+        if (activePointer.longPressTriggered) {
+          activePointer.idx = -1;
+          activePointer.pointerId = null;
+          return;
+        }
+
+        const cellEl = e.target.closest('.ms-cell');
+        const upIdx = cellEl ? Number(cellEl.dataset.idx) : -1;
+
+        if (upIdx !== -1 && upIdx === activePointer.idx) {
+          if (state.revealed[upIdx]) {
+            if (state.board.clues[upIdx] > 0) {
+              chordAtRevealedNumber(upIdx);
+            }
+          } else if (state.mode === 'flag') {
+            toggleFlagAt(upIdx);
+          } else {
+            digCellAt(upIdx);
+          }
+        }
+
+        activePointer.idx = -1;
+        activePointer.pointerId = null;
+      });
+
+      els.boardGrid.addEventListener('pointercancel', () => {
+        clearLongPressTimer();
+        activePointer.idx = -1;
+        activePointer.pointerId = null;
+        refreshAvatarFromStatus();
+      });
+    }
+
+    /* =========================================================================
+       100% ZERO-SPOILER SHARE RESULT ENGINE & DAILY REPORT MODAL
+       Never outputs any 2D grid, row/column layout, or board mine positions!
+       ========================================================================= */
+    function buildLinearScoreBar(minesGot) {
+      const filledCount = Math.max(0, Math.min(10, Math.round((minesGot / TOTAL_MINES) * 10)));
+      const emptyCount = 10 - filledCount;
+      const meta = PALETTE_META[state.settings.theme] || PALETTE_META.green;
+      const filledSq = meta.emoji;
+      const emptySq = state.settings.displayMode === 'light' ? '⬜' : '⬛';
+      return filledSq.repeat(filledCount) + emptySq.repeat(emptyCount);
+    }
+
+    function buildSpoilerFreeShareText() {
+      const dayNum = getPuzzleNumber(state.activeDateStr);
+      const isArchive = state.activeDateStr !== state.todayStr;
+      const archiveSuffix = isArchive ? ' [ARCHIVE]' : '';
+      const minesGot = state.status === 'won' ? TOTAL_MINES : countCorrectFlags();
+
+      const line1 = `MINES // DAILY #${dayNum} (${state.activeDateStr})${archiveSuffix}`;
+      const line2 = state.status === 'won'
+        ? `🏆 WON | ⏱️ ${formatTimeMMSS(state.elapsedSec)}`
+        : `💥 LOST`;
+      const line3 = `💣 Mines: ${minesGot}/${TOTAL_MINES}`;
+      const line4 = buildLinearScoreBar(minesGot);
+
+      return [line1, line2, line3, line4].join('\n');
+    }
+
+    function fallbackExecCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (_) {}
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    function showShareCopiedFeedback() {
+      els.btnShareLabel.textContent = '[ COPIED! NO SPOILERS ]';
+      if (state.shareCopyFeedbackTimer) {
+        clearTimeout(state.shareCopyFeedbackTimer);
+      }
+      state.shareCopyFeedbackTimer = setTimeout(() => {
+        els.btnShareLabel.textContent = '[ SHARE RESULT ]';
+      }, 2400);
+    }
+
+    function copyShareToClipboard() {
+      const text = buildSpoilerFreeShareText();
+
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text)
+          .then(() => {
+            showShareCopiedFeedback();
+          })
+          .catch(() => {
+            fallbackExecCopy(text);
+            showShareCopiedFeedback();
+          });
+      } else {
+        fallbackExecCopy(text);
+        showShareCopiedFeedback();
+      }
+    }
+
+    function refreshSharePreviewIfFinished() {
+      if (state.status === 'won' || state.status === 'lost') {
+        els.sharePreviewBox.textContent = buildSpoilerFreeShareText();
+      }
+    }
+
+    function populateStatsModal() {
+      const dayNum = getPuzzleNumber(state.activeDateStr);
+      const isToday = state.activeDateStr === state.todayStr;
+      els.statsModalTitle.textContent = `${isToday ? 'DAILY REPORT' : 'ARCHIVE REPORT'} // #${dayNum}`;
+
+      const safePct = Math.floor((countRevealedSafe() / SAFE_CELLS) * 100);
+      els.newBestBadge.classList.toggle('hidden', !state.isNewBestWin);
+      els.btnShareLabel.textContent = '[ SHARE RESULT ]';
+
+      if (state.status === 'won') {
+        // WON: Show MISSION CLEARED, 20/20 Mines Got, AND Solve Time MM:SS
+        els.outcomeBanner.textContent = 'MISSION CLEARED // YOU WON';
+        els.outcomeBanner.className = 'w-full py-2 px-2 text-center text-[11px] leading-snug banner-won';
+
+        els.runMetricsGrid.className = 'grid grid-cols-2 gap-2';
+        els.winTimeCard.classList.remove('hidden');
+        els.winTimeCard.classList.add('flex');
+
+        els.statRunMines.textContent = `${TOTAL_MINES} / ${TOTAL_MINES}`;
+        els.statRunMinesSub.textContent = '100% NEUTRALIZED';
+
+        els.statRunTime.textContent = formatTimeMMSS(state.elapsedSec);
+        els.statRunStatusSub.textContent = 'OFFICIAL CLEAR TIME';
+
+        els.sharePreviewBox.textContent = buildSpoilerFreeShareText();
+        els.shareSection.classList.remove('hidden');
+        els.shareSection.classList.add('flex');
+      } else if (state.status === 'lost') {
+        // LOST: Show MINE DETONATED & Exact Correctly Flagged Mines out of 20; OMIT Solve Time
+        const correctFlags = countCorrectFlags();
+        const wrongFlags = countWrongFlags();
+
+        els.outcomeBanner.textContent = 'MINE DETONATED // YOU LOST';
+        els.outcomeBanner.className = 'w-full py-2 px-2 text-center text-[11px] leading-snug banner-lost';
+
+        els.runMetricsGrid.className = 'grid grid-cols-2 gap-2';
+        els.winTimeCard.classList.remove('hidden');
+        els.winTimeCard.classList.add('flex');
+
+        els.statRunMines.textContent = `${correctFlags} / ${TOTAL_MINES}`;
+        els.statRunMinesSub.textContent = wrongFlags > 0
+          ? `CORRECT (${wrongFlags} MISPLACED)`
+          : `CORRECTLY FLAGGED`;
+
+        els.statRunTime.textContent = '--:--';
+        els.statRunStatusSub.textContent = 'OMITTED ON LOSS';
+
+        els.sharePreviewBox.textContent = buildSpoilerFreeShareText();
+        els.shareSection.classList.remove('hidden');
+        els.shareSection.classList.add('flex');
+      } else {
+        // IN PROGRESS
+        const placed = countPlacedFlags();
+        els.outcomeBanner.textContent = 'MISSION IN PROGRESS // ACTIVE';
+        els.outcomeBanner.className = 'w-full py-2 px-2 text-center text-[11px] leading-snug banner-active';
+
+        els.runMetricsGrid.className = 'grid grid-cols-2 gap-2';
+        els.winTimeCard.classList.remove('hidden');
+        els.winTimeCard.classList.add('flex');
+
+        els.statRunMines.textContent = `${placed} / ${TOTAL_MINES}`;
+        els.statRunMinesSub.textContent = `SAFE CLEARED: ${safePct}%`;
+        els.statRunTime.textContent = '--:--';
+        els.statRunStatusSub.textContent = 'WIN TO RECORD TIME';
+
+        els.shareSection.classList.add('hidden');
+        els.shareSection.classList.remove('flex');
+      }
+
+      // Daily Career Stats
+      const lt = state.lifetimeStats;
+      const winPct = lt.played > 0 ? Math.round((lt.wins / lt.played) * 100) : 0;
+      els.ltPlayed.textContent = String(lt.played);
+      els.ltWinPct.textContent = `${winPct}%`;
+      els.ltStreak.textContent = String(lt.currentStreak);
+      els.ltMaxStreak.textContent = String(lt.maxStreak);
+      els.bestTimeLabel.textContent = `BEST WIN: ${lt.bestTimeSec !== null ? formatTimeMMSS(lt.bestTimeSec) : '--:--'}`;
+    }
+
+    function openStatsModal() {
+      populateStatsModal();
+      els.modalStats.classList.remove('hidden');
+    }
+
+    /* =========================================================================
+       PAST-ONLY ARCHIVE CALENDAR (STRICTLY 2026-01-01 <= date < TODAY)
+       ========================================================================= */
+    const MONTH_NAMES = [
+      'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
+      'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'
+    ];
+
+    function clampArchiveViewToBounds() {
+      state.todayStr = getTodayDateStr();
+      const { y: curY, m: curM } = parseDateParts(state.todayStr);
+
+      if (state.calViewYear < LAUNCH_YEAR || (state.calViewYear === LAUNCH_YEAR && state.calViewMonth < LAUNCH_MONTH)) {
+        state.calViewYear = LAUNCH_YEAR;
+        state.calViewMonth = LAUNCH_MONTH;
+      }
+      if (state.calViewYear > curY || (state.calViewYear === curY && state.calViewMonth > curM)) {
+        state.calViewYear = curY;
+        state.calViewMonth = curM;
+      }
+    }
+
+    function initCalendarControls() {
+      els.calPrevMonth.addEventListener('click', () => {
+        if (els.calPrevMonth.disabled) return;
+        sfx.uiClick();
+        state.calViewMonth--;
+        if (state.calViewMonth < 1) {
+          state.calViewYear--;
+          state.calViewMonth = 12;
+        }
+        clampArchiveViewToBounds();
+        renderCalendarGrid();
+      });
+
+      els.calNextMonth.addEventListener('click', () => {
+        if (els.calNextMonth.disabled) return;
+        sfx.uiClick();
+        state.calViewMonth++;
+        if (state.calViewMonth > 12) {
+          state.calViewYear++;
+          state.calViewMonth = 1;
+        }
+        clampArchiveViewToBounds();
+        renderCalendarGrid();
+      });
+
+      els.btnCalReturnToday.addEventListener('click', () => {
+        sfx.uiClick();
+        els.modalCalendar.classList.add('hidden');
+        loadPuzzleForDate(getTodayDateStr());
+      });
+    }
+
+    function renderCalendarGrid() {
+      state.todayStr = getTodayDateStr();
+      clampArchiveViewToBounds();
+
+      const { y: todayY, m: todayM } = parseDateParts(state.todayStr);
+
+      els.calMonthYearLabel.textContent = `${MONTH_NAMES[state.calViewMonth - 1]} ${state.calViewYear}`;
+
+      // Show [ ↩ RETURN TO TODAY ] inside modal whenever currently viewing a past date
+      const viewingPastPuzzle = state.activeDateStr < state.todayStr;
+      els.calReturnTodayWrap.classList.toggle('hidden', !viewingPastPuzzle);
+
+      // Strictly disable prevMonth on Jan 2026 & disable nextMonth on current real-world month
+      const atMinMonth = state.calViewYear === LAUNCH_YEAR && state.calViewMonth === LAUNCH_MONTH;
+      const atMaxMonth = state.calViewYear === todayY && state.calViewMonth === todayM;
+      els.calPrevMonth.disabled = atMinMonth;
+      els.calNextMonth.disabled = atMaxMonth;
+
+      els.calDaysGrid.innerHTML = '';
+
+      const firstDay = new Date(state.calViewYear, state.calViewMonth - 1, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7; // Monday = 0 .. Sunday = 6
+      const daysInMonth = new Date(state.calViewYear, state.calViewMonth, 0).getDate();
+
+      for (let i = 0; i < startOffset; i++) {
+        const blank = document.createElement('div');
+        blank.className = 'h-10 t-bg-void border t-border-grid opacity-40';
+        els.calDaysGrid.appendChild(blank);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dStr = `${state.calViewYear}-${String(state.calViewMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const run = state.savedRuns[dStr] || state.archiveMap[dStr];
+        const isTodayCell = dStr === state.todayStr;
+        const isFutureOrPreLaunch = dStr > state.todayStr || dStr < LAUNCH_DATE_STR;
+        const isPastSelectable = isSelectablePastArchiveDate(dStr, state.todayStr);
+        const isActivePast = isPastSelectable && dStr === state.activeDateStr;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+
+        if (isTodayCell) {
+          // Today's cell marked distinctly as TODAY and NOT selectable as a past archive entry
+          btn.disabled = true;
+          btn.className = 'cal-cell-today h-10 flex flex-col items-center justify-center text-[9px]';
+          btn.innerHTML = `
+            <span>${day}</span>
+            <span class="font-vt text-xs leading-none mt-0.5">TODAY</span>
+          `;
+        } else if (isFutureOrPreLaunch) {
+          // Future dates completely disabled, unselectable, and visually locked
+          btn.disabled = true;
+          btn.className = 'pixel-btn pixel-btn-locked h-10 flex flex-col items-center justify-center text-[9px]';
+          btn.innerHTML = `
+            <span>${day}</span>
+            <span class="font-vt text-xs leading-none mt-0.5">--</span>
+          `;
+        } else {
+          // Strictly past date (launchDate <= date < today) — clickable!
+          btn.className = 'pixel-btn h-10 flex flex-col items-center justify-center text-[10px]';
+          if (isActivePast) {
+            btn.classList.add('pixel-btn-active');
+          }
+
+          let badgeHtml = '';
+          const badgeColor = isActivePast ? 'var(--ink-on-accent)' : 'var(--accent-primary)';
+          const failColor = isActivePast ? 'var(--ink-on-accent)' : 'var(--accent-bright)';
+          if (run && run.status === 'won') {
+            badgeHtml = `<span class="font-vt text-xs leading-none mt-0.5" style="color:${badgeColor}">&#10003;</span>`;
+          } else if (run && run.status === 'lost') {
+            badgeHtml = `<span class="font-vt text-xs leading-none mt-0.5" style="color:${failColor}">&#10005;</span>`;
+          } else if (run && run.status === 'playing') {
+            badgeHtml = `<span class="font-vt text-xs leading-none mt-0.5" style="color:${badgeColor}">&bull;</span>`;
+          }
+
+          btn.innerHTML = `<span>${day}</span>${badgeHtml}`;
+          btn.addEventListener('click', () => {
+            const freshToday = getTodayDateStr();
+            if (!isSelectablePastArchiveDate(dStr, freshToday)) return;
+            sfx.uiClick();
+            els.modalCalendar.classList.add('hidden');
+            loadPuzzleForDate(dStr);
+          });
+        }
+
+        els.calDaysGrid.appendChild(btn);
+      }
+    }
+
+    function openCalendarModal() {
+      state.todayStr = getTodayDateStr();
+      const { y, m } = parseDateParts(state.activeDateStr);
+      state.calViewYear = y;
+      state.calViewMonth = m;
+      clampArchiveViewToBounds();
+      renderCalendarGrid();
+      els.modalCalendar.classList.remove('hidden');
+    }
+
+    /* =========================================================================
+       LIVE COUNTDOWN TO LOCAL MIDNIGHT
+       ========================================================================= */
+    function updateMidnightCountdown() {
+      const now = new Date();
+      const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
+      const diffSec = Math.max(0, Math.floor((tomorrow - now) / 1000));
+      const hh = String(Math.floor(diffSec / 3600)).padStart(2, '0');
+      const mm = String(Math.floor((diffSec % 3600) / 60)).padStart(2, '0');
+      const ss = String(diffSec % 60).padStart(2, '0');
+      els.nextDailyCountdown.textContent = `${hh}:${mm}:${ss}`;
+
+      const currentDayStr = getTodayDateStr();
+      if (currentDayStr !== state.todayStr) {
+        state.todayStr = currentDayStr;
+        updateHeaderAndHUD();
+        if (!els.modalCalendar.classList.contains('hidden')) {
+          renderCalendarGrid();
+        }
+      }
+    }
+
+    /* =========================================================================
+       THEME, DISPLAY MODE & SETTINGS ENGINE
+       ========================================================================= */
+    function isCurrentScanlinesEnabled() {
+      return state.settings.displayMode === 'light'
+        ? Boolean(state.settings.scanlinesLight)
+        : Boolean(state.settings.scanlinesDark);
+    }
+
+    function updateSandboxAndStorageUI() {
+      const showWarn = storageManager.isEphemeralOrBlocked();
+      if (els.settingsSandboxWarning) {
+        els.settingsSandboxWarning.classList.toggle('hidden', !showWarn);
+        els.settingsSandboxWarning.classList.toggle('flex', showWarn);
+      }
+      if (els.statsSandboxWarning) {
+        els.statsSandboxWarning.classList.toggle('hidden', !showWarn);
+        els.statsSandboxWarning.classList.toggle('flex', showWarn);
+      }
+      if (els.storageStatusBadge) {
+        els.storageStatusBadge.textContent = storageManager.getStatusLabel();
+      }
+    }
+
+    function showSyncCodeFeedback(msg) {
+      if (!els.syncCodeFeedback) return;
+      els.syncCodeFeedback.textContent = msg;
+      els.syncCodeFeedback.classList.remove('hidden');
+      if (state.syncFeedbackTimer) clearTimeout(state.syncFeedbackTimer);
+      state.syncFeedbackTimer = setTimeout(() => {
+        els.syncCodeFeedback.classList.add('hidden');
+      }, 3600);
+    }
+
+    function applyHydratedBundleAndRefreshUI(extBundle) {
+      if (!extBundle) return;
+      const prevRunSnap = JSON.stringify(state.savedRuns[state.activeDateStr] || null);
+      const didChange = storageManager.mergeExternalBundleIntoState(extBundle, state);
+      if (didChange) {
+        applySettingsAndTheme();
+        const nextRunSnap = JSON.stringify(state.savedRuns[state.activeDateStr] || null);
+        // Re-hydrate current board only if user hasn't started making fresh moves yet or saved state is further ahead
+        if (prevRunSnap !== nextRunSnap) {
+          loadPuzzleForDate(state.activeDateStr);
+        } else {
+          updateHeaderAndHUD();
+        }
+        if (!els.modalStats.classList.contains('hidden')) {
+          populateStatsModal();
+        }
+        if (!els.modalCalendar.classList.contains('hidden')) {
+          renderCalendarGrid();
+        }
+        storageManager.saveAll(state);
+      }
+      updateSandboxAndStorageUI();
+    }
+
+    function applySettingsAndTheme() {
+      const theme = PALETTE_META[state.settings.theme] ? state.settings.theme : 'green';
+      const displayMode = state.settings.displayMode === 'light' ? 'light' : 'dark';
+      state.settings.theme = theme;
+      state.settings.displayMode = displayMode;
+
+      // Apply root attributes for instant CSS variable update without touching board state
+      document.documentElement.setAttribute('data-theme', theme);
+      document.documentElement.setAttribute('data-mode', displayMode);
+
+      // Audio
+      sfx.muted = Boolean(state.settings.muted);
+      els.btnSound.innerHTML = sfx.muted ? PIXEL_SPRITES.soundOff() : PIXEL_SPRITES.soundOn();
+
+      // CRT Scanlines (Default ON in Dark Mode, Default OFF in Light Mode unless toggled on)
+      const scanOn = isCurrentScanlinesEnabled();
+      els.crtLayer.style.display = scanOn ? 'block' : 'none';
+
+      // Sync Settings Modal Controls
+      els.btnModeDark.classList.toggle('pixel-btn-active', displayMode === 'dark');
+      els.btnModeLight.classList.toggle('pixel-btn-active', displayMode === 'light');
+      els.activePaletteLabel.textContent = PALETTE_META[theme].name;
+
+      document.querySelectorAll('[data-palette]').forEach(btn => {
+        const p = btn.getAttribute('data-palette');
+        btn.classList.toggle('swatch-selected', p === theme);
+      });
+
+      const sfxOn = !state.settings.muted;
+      els.btnSettingSfx.textContent = sfxOn ? 'ON' : 'OFF';
+      els.btnSettingSfx.classList.toggle('pixel-btn-active', sfxOn);
+
+      const hapOn = Boolean(state.settings.haptics);
+      els.btnSettingHaptics.textContent = hapOn ? 'ON' : 'OFF';
+      els.btnSettingHaptics.classList.toggle('pixel-btn-active', hapOn);
+
+      els.btnSettingScanlines.textContent = scanOn ? 'ON' : 'OFF';
+      els.btnSettingScanlines.classList.toggle('pixel-btn-active', scanOn);
+
+      updateSandboxAndStorageUI();
+
+      // Update live spoiler-free share preview emoji color/background if Stats modal is open
+      refreshSharePreviewIfFinished();
+    }
+
+    function persistSettings() {
+      state.userModifiedSettingsThisSession = true;
+      storageManager.saveAll(state);
+      applySettingsAndTheme();
+    }
+
+    function setInputMode(newMode) {
+      state.mode = newMode;
+      els.btnModeDig.classList.toggle('pixel-btn-active', newMode === 'dig');
+      els.btnModeFlag.classList.toggle('pixel-btn-active', newMode === 'flag');
+      updateHeaderAndHUD();
+    }
+
+    function bindStaticUI() {
+      els.hudMineIcon.innerHTML = PIXEL_SPRITES.mine();
+      els.btnSettings.innerHTML = PIXEL_SPRITES.gear();
+      els.btnCalendar.innerHTML = PIXEL_SPRITES.calendar();
+      els.btnStats.innerHTML = PIXEL_SPRITES.stats();
+      els.iconDigWrap.innerHTML = PIXEL_SPRITES.digIcon();
+      els.iconFlagWrap.innerHTML = PIXEL_SPRITES.flagIcon();
+      applySettingsAndTheme();
+
+      // Mode Toggles
+      els.btnModeDig.addEventListener('click', () => {
+        sfx.unlock();
+        sfx.uiClick();
+        setInputMode('dig');
+      });
+
+      els.btnModeFlag.addEventListener('click', () => {
+        sfx.unlock();
+        sfx.uiClick();
+        setInputMode('flag');
+      });
+
+      // Keyboard shortcut ('F' toggles DIG/FLAG, Escape closes modals)
+      window.addEventListener('keydown', e => {
+        if (e.key === 'f' || e.key === 'F') {
+          sfx.unlock();
+          sfx.uiClick();
+          setInputMode(state.mode === 'dig' ? 'flag' : 'dig');
+        } else if (e.key === 'Escape') {
+          [els.modalStats, els.modalCalendar, els.modalSettings, els.modalHelp].forEach(m => m.classList.add('hidden'));
+        }
+      });
+
+      // Top Header Quick Sound Mute Toggle
+      els.btnSound.addEventListener('click', () => {
+        sfx.unlock();
+        state.settings.muted = !state.settings.muted;
+        persistSettings();
+        if (!state.settings.muted) sfx.uiClick();
+      });
+
+      // Settings Modal Openers & Controls
+      els.btnSettings.addEventListener('click', () => {
+        sfx.unlock();
+        sfx.uiClick();
+        applySettingsAndTheme();
+        els.modalSettings.classList.remove('hidden');
+      });
+
+      // Portable Save Code Export & Restore Handlers
+      els.btnCopySaveCode.addEventListener('click', () => {
+        sfx.unlock();
+        sfx.uiClick();
+        const code = storageManager.exportPortableSaveCode(state);
+        els.inputRestoreCode.value = code;
+
+        const onCopied = () => {
+          els.btnCopySaveCode.textContent = '[ SAVE CODE COPIED! ]';
+          showSyncCodeFeedback('SAVE CODE COPIED TO CLIPBOARD & SHOWN BELOW.');
+          setTimeout(() => {
+            els.btnCopySaveCode.textContent = '[ COPY SAVE CODE ]';
+          }, 2400);
+        };
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(code)
+            .then(onCopied)
+            .catch(() => {
+              fallbackExecCopy(code);
+              onCopied();
+            });
+        } else {
+          fallbackExecCopy(code);
+          onCopied();
+        }
+      });
+
+      els.btnRestoreSaveCode.addEventListener('click', () => {
+        sfx.unlock();
+        sfx.uiClick();
+        const rawCode = (els.inputRestoreCode.value || '').trim();
+        if (!rawCode) {
+          showSyncCodeFeedback('PASTE A VALID MD2-... SAVE CODE FIRST.');
+          return;
+        }
+        try {
+          const imported = storageManager.importPortableSaveCode(rawCode);
+          if (imported.settings) {
+            state.settings = Object.assign({}, defaultSettings, imported.settings);
+            state.userModifiedSettingsThisSession = true;
+          }
+          if (imported.lifetimeStats) {
+            state.lifetimeStats = Object.assign({}, defaultLifetimeStats, imported.lifetimeStats);
+          }
+          if (imported.archiveMap) {
+            state.archiveMap = Object.assign({}, state.archiveMap, imported.archiveMap);
+          }
+          if (imported.savedRuns) {
+            Object.keys(imported.savedRuns).forEach(d => {
+              if (storageManager.isRunMoreProgressed(imported.savedRuns[d], state.savedRuns[d])) {
+                state.savedRuns[d] = imported.savedRuns[d];
+              }
+            });
+          }
+
+          storageManager.saveAll(state);
+          applySettingsAndTheme();
+          loadPuzzleForDate(state.activeDateStr);
+          showSyncCodeFeedback('RESTORED STATS, HISTORY & COLOR THEME!');
+        } catch (_) {
+          showSyncCodeFeedback('INVALID SAVE CODE. CHECK AND TRY AGAIN.');
+        }
+      });
+
+      // Request Cross-Origin Storage Access on First User Tap/Click When Embedded
+      const unlockStorageOnce = () => {
+        storageManager.tryUnlockStorageAccessOnGesture(unlockedBundle => {
+          applyHydratedBundleAndRefreshUI(unlockedBundle);
+        });
+      };
+      window.addEventListener('pointerdown', unlockStorageOnce, { once: true, passive: true });
+
+      els.btnHelpOpenSettings.addEventListener('click', () => {
+        sfx.unlock();
+        sfx.uiClick();
+        els.modalHelp.classList.add('hidden');
+        applySettingsAndTheme();
+        els.modalSettings.classList.remove('hidden');
+      });
+
+      els.btnModeDark.addEventListener('click', () => {
+        sfx.unlock();
+        sfx.uiClick();
+        state.settings.displayMode = 'dark';
+        persistSettings();
+      });
+
+      els.btnModeLight.addEventListener('click', () => {
+        sfx.unlock();
+        sfx.uiClick();
+        state.settings.displayMode = 'light';
+        persistSettings();
+      });
+
+      document.querySelectorAll('[data-palette]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfx.unlock();
+          sfx.uiClick();
+          const chosen = btn.getAttribute('data-palette');
+          if (PALETTE_META[chosen]) {
+            state.settings.theme = chosen;
+            persistSettings();
+          }
+        });
+      });
+
+      els.btnSettingSfx.addEventListener('click', () => {
+        sfx.unlock();
+        state.settings.muted = !state.settings.muted;
+        persistSettings();
+        if (!state.settings.muted) sfx.uiClick();
+      });
+
+      els.btnSettingHaptics.addEventListener('click', () => {
+        sfx.unlock();
+        sfx.uiClick();
+        state.settings.haptics = !state.settings.haptics;
+        persistSettings();
+        if (state.settings.haptics) vibrateShort(20);
+      });
+
+      els.btnSettingScanlines.addEventListener('click', () => {
+        sfx.unlock();
+        sfx.uiClick();
+        if (state.settings.displayMode === 'light') {
+          state.settings.scanlinesLight = !state.settings.scanlinesLight;
+        } else {
+          state.settings.scanlinesDark = !state.settings.scanlinesDark;
+        }
+        persistSettings();
+      });
+
+      // Other Modal Openers
+      els.btnStats.addEventListener('click', () => {
+        sfx.unlock();
+        sfx.uiClick();
+        openStatsModal();
+      });
+
+      els.btnAvatar.addEventListener('click', () => {
+        sfx.unlock();
+        sfx.uiClick();
+        openStatsModal();
+      });
+
+      els.btnOpenReportBar.addEventListener('click', () => {
+        sfx.unlock();
+        sfx.uiClick();
+        openStatsModal();
+      });
+
+      els.btnCalendar.addEventListener('click', () => {
+        sfx.unlock();
+        sfx.uiClick();
+        openCalendarModal();
+      });
+
+      els.btnStatsArchive.addEventListener('click', () => {
+        sfx.unlock();
+        sfx.uiClick();
+        els.modalStats.classList.add('hidden');
+        openCalendarModal();
+      });
+
+      els.btnHelp.addEventListener('click', () => {
+        sfx.unlock();
+        sfx.uiClick();
+        els.modalHelp.classList.remove('hidden');
+      });
+
+      // Return to Today from HUD Archive Banner
+      els.btnHudReturnToday.addEventListener('click', () => {
+        sfx.unlock();
+        sfx.uiClick();
+        loadPuzzleForDate(getTodayDateStr());
+      });
+
+      els.btnShare.addEventListener('click', () => {
+        sfx.unlock();
+        sfx.uiClick();
+        copyShareToClipboard();
+      });
+
+      // Modal Close Buttons & Backdrop Click
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfx.uiClick();
+          const targetId = btn.getAttribute('data-close-modal');
+          document.getElementById(targetId).classList.add('hidden');
+        });
+      });
+
+      [els.modalStats, els.modalCalendar, els.modalSettings, els.modalHelp].forEach(modal => {
+        modal.addEventListener('click', e => {
+          if (e.target === modal) {
+            sfx.uiClick();
+            modal.classList.add('hidden');
+          }
+        });
+      });
+
+      window.addEventListener('resize', () => {
+        computeResponsiveCellSize();
+      });
+    }
+
+    /* =========================================================================
+       BOOT APPLICATION ON WINDOW LOAD
+       ========================================================================= */
+    window.onload = function () {
+      buildGridDOMOnce();
+      computeResponsiveCellSize();
+      initCalendarControls();
+      bindStaticUI();
+      setupGridInteractions();
+
+      loadPuzzleForDate(getTodayDateStr());
+      // Persist initial state across all storage backends so URL defaults or initial pocket are saved
+      storageManager.saveAll(state);
+
+      // Async IndexedDB hydration check (restores stats/theme/board if localStorage was cleared in iframe)
+      storageManager.loadFromIndexedDB().then(idbBundle => {
+        if (idbBundle) {
+          applyHydratedBundleAndRefreshUI(idbBundle);
+        } else {
+          updateSandboxAndStorageUI();
+        }
+      });
+
+      // Flush latest timer & board state on tab hide / refresh
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+          persistCurrentRun();
+        }
+      });
+      window.addEventListener('pagehide', () => {
+        persistCurrentRun();
+      });
+
+      updateMidnightCountdown();
+      setInterval(updateMidnightCountdown, 1000);
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(computeResponsiveCellSize);
+      }
+    };
+  </script>
+</body>
+</html>
